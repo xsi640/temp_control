@@ -91,7 +91,7 @@ Linux 端口通常是 `/dev/ttyUSB0` 或 `/dev/ttyACM0`，macOS 通常是
 sudo usermod -aG dialout 你的用户名
 ```
 
-当前版本（U8g2 2.36.x、Arduino AVR 1.8.8）编译结果参考：
+当前版本（U8g2 2.36.x、Arduino AVR 1.8.8）编译结果参考（数值随固件版本略有浮动）：
 
 ```text
 Sketch uses 25490 bytes (82%) of program storage space. Maximum is 30720 bytes.

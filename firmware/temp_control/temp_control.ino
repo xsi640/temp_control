@@ -28,7 +28,7 @@
   1. ADC 多次采样取平均        —— 抑制随机干扰
   2. NTC 电阻/温度合理性校验    —— 识别断线、短路、干扰
   3. 滑动平均滤波              —— 平滑温度曲线，防误动作
-  4. 首读预填缓冲              —— 防止启动瞬间缓冲区为 0 导致误加热
+  4. 启动预热 + 中位数播种      —— 上电先稳定，再用多次读数的中位数填满缓冲
   5. 回差控制                  —— 防止 SSR 在目标温度附近频繁抖动
   6. 超温/低温软件保护          —— 温度越界立即强制关闭加热
   7. NAN 统一处理              —— 任何异常读数均视为不安全，直接关断
@@ -49,6 +49,7 @@
 #endif
 #define FILTER_SAMPLES  8     // 滑动平均滤波窗口长度（每通道独立缓冲）
 #define ADC_SAMPLES     5     // 每次测温的 ADC 采样次数（取平均抗干扰）
+#define SEED_SAMPLES    5     // 播种滤波窗口时的独立读数次数（取中位数）
 
 #define R_REF      10000.0    // 上拉电阻阻值（Ω），接在 VCC 与 ADC 引脚之间
 #define R_NTC      10000.0    // NTC 在 25℃ 时的标称阻值（Ω）
@@ -56,6 +57,23 @@
 #define B_VALUE    3950.0     // NTC 的 B 值（K）
 #define ADC_MAX    1023.0     // 10 位 ADC 满量程值
 #define R_NTC_MIN  50.0       // NTC 电阻下限（Ω），低于视为短路/异常
+#define R_NTC_MAX  200000.0   // NTC 电阻上限（Ω）：10k B3950 在 -20℃ 才 105k，
+                              // 再高只能是断路/悬空（换 100k 探头时须同步修改）
+
+// 分压方向。默认 0：VCC → 10k 上拉 → ADC 节点 → NTC → GND。
+// 若接成了镜像（VCC → NTC → ADC 节点 → 10k → GND），升温时读数反而下降，
+// 此时置 1 即可修正公式，不必拆焊。判断方法：手指捏热探头，温度显示变小。
+#define NTC_INVERTED  0
+
+// 1 = 串口额外输出每路原始 ADC / 引脚电压 / 反算出的 NTC 阻值（排查用，平时保持 0）
+#define DEBUG_SENSOR  0
+
+// 悬空检测：临时打开引脚内部上拉再读一次 ADC。真实分压只会被抬高到 600 左右，
+// 而悬空引脚会被直接拉到 VCC。高于阈值即判定“该引脚没接外部电路”。
+// 注意：A6 / A7 只能做模拟输入、没有内部上拉，无法这样检测；
+// 通道 5 的断路/悬空只能靠 R_NTC_MAX 与硬件 10k 上拉识别（上拉必须装齐）。
+#define FLOAT_TEST_ADC        900
+#define FLOAT_TEST_SETTLE_MS   20
 
 #define TEMP_MAX_LIMIT  45.0  // 软件超温保护上限（℃）
 #define TEMP_MIN_LIMIT  (-20.0) // 软件低温保护下限（℃），须低于预期最低环境温度
@@ -85,6 +103,7 @@ const uint8_t SSR_PINS[LAYER_COUNT] = {5, 6, 7, 8, 9};
 // ====================== 时间参数 ======================
 
 #define CONTROL_INTERVAL_MS  1000UL  // 测温 + 控制周期
+#define STARTUP_SETTLE_MS     500UL  // 上电后等待电源/ADC/分压点稳定的时间
 #define SCREEN_SLEEP_MS     30000UL  // 无操作息屏时间
 #define EDIT_TIMEOUT_MS     10000UL  // 编辑模式无操作退回时间
 #define LONG_PRESS_MS         800UL  // 长按判定
@@ -228,6 +247,26 @@ static int readAdcStable(uint8_t pin) {
 // ====================== NTC 测温（上拉接法） ======================
 
 /*
+ * 引脚悬空检测：把引脚临时切成「输入 + 内部上拉」再读一次 ADC。
+ * 真实分压里内部上拉（20–50k）与外部上拉并联，只能把节点稍稍抬高：即使是
+ * 45℃ 的 4.6k 探头也读不到 610；而引脚上没有外部电路时会被直接拉到 VCC，
+ * 读数 >900。这样就能把「探头/上拉没接上」和「温度真的偏低」区分开，
+ * 避免把悬空引脚的中间电压当成一个看着合理的温度去控制加热。
+ * 返回 true = 该引脚悬空（或仅有电容）。
+ */
+static bool pinFloating(uint8_t pin) {
+  if (pin >= A6) return false;     // A6/A7 无数字输入，测不了
+
+  pinMode(pin, INPUT_PULLUP);
+  delay(FLOAT_TEST_SETTLE_MS);     // 等内部上拉把节点（含 100nF）充上去
+  int adc = analogRead(pin);
+  pinMode(pin, INPUT);             // 撤销上拉，恢复模拟输入
+  delay(2);                        // 等 100nF 上的电压退回去再读正常值
+
+  return adc > FLOAT_TEST_ADC;
+}
+
+/*
  * 读取 NTC 温度（℃）。
  *   V_adc = VCC × R_NTC / (R_上拉 + R_NTC)
  *   → R_NTC = R_上拉 × ADC / (1023 - ADC)
@@ -236,14 +275,21 @@ static int readAdcStable(uint8_t pin) {
 static float readNtcTemp(uint8_t pin) {
   int adcValue = readAdcStable(pin);
 
-  // 上拉接法：ADC 接近 0 表示 NTC 短路或强干扰；接近 1023 表示 NTC 断路
+  // ADC 接近 0 或接近满量程都说明分压异常：断路、短路或上拉缺失
   if (adcValue < 5 || adcValue > 1018) {
     return NAN;
   }
 
-  float ntcResistance = R_REF * (float)adcValue / (ADC_MAX - (float)adcValue);
+  float ntcResistance;
+#if NTC_INVERTED
+  // 镜像接法：V_adc = VCC × R_REF / (R_ntc + R_REF) → R_ntc = R_REF × (满量程 - ADC) / ADC
+  ntcResistance = R_REF * (ADC_MAX - (float)adcValue) / (float)adcValue;
+#else
+  ntcResistance = R_REF * (float)adcValue / (ADC_MAX - (float)adcValue);
+#endif
 
-  if (!isfinite(ntcResistance) || ntcResistance < R_NTC_MIN) {
+  if (!isfinite(ntcResistance) || ntcResistance < R_NTC_MIN ||
+      ntcResistance > R_NTC_MAX) {
     return NAN;
   }
 
@@ -267,28 +313,72 @@ static bool isTempValid(float t) {
 
 // ====================== 采样 + 滑动平均 ======================
 
+/*
+ * 播种滤波窗口：连续读取 SEED_SAMPLES 次，用中位数填满整个缓冲区。
+ *
+ * 上电（或故障恢复）后的第一次读数最不可靠：5V 刚建立、ADC 刚使能、
+ * 探头与滤波电容还在建立工作点。以前直接拿这一次读数填满窗口，一旦它偏了，
+ * 前 FILTER_SAMPLES 个控制周期（8 秒）的显示和加热判断都会跟着偏。
+ * 改成多次独立读数取中位数后，个别异常值被剔除，起始温度更接近真实值。
+ * 有效读数少于 3 次时返回 false，由调用方标记该通道无效（强制关断加热）。
+ */
+static bool seedFilter(uint8_t layer) {
+  // 先排除“引脚上压根没接东西”：悬空引脚会被 ADC 读成一个看似合理的中间电压，
+  // 不能当作温度参与控制。接好探头后下一周期会自动恢复。
+  if (pinFloating(NTC_PINS[layer])) return false;
+
+  float v[SEED_SAMPLES];
+  uint8_t n = 0;
+
+  for (uint8_t i = 0; i < SEED_SAMPLES; i++) {
+    float t = readNtcTemp(NTC_PINS[layer]);
+    if (isTempValid(t)) v[n++] = t;
+  }
+  if (n < 3) return false;
+
+  // 插入排序取中位数（n <= SEED_SAMPLES，开销可忽略）
+  for (uint8_t i = 1; i < n; i++) {
+    float key = v[i];
+    int8_t j = (int8_t)(i - 1);
+    while (j >= 0 && v[j] > key) {
+      v[j + 1] = v[j];
+      j--;
+    }
+    v[j + 1] = key;
+  }
+  float t = v[n / 2];
+
+  for (uint8_t i = 0; i < FILTER_SAMPLES; i++) {
+    filterBuf[layer][i] = t;
+  }
+  filterIdx[layer]    = 0;
+  filterSeeded[layer] = true;
+  return true;
+}
+
 // 采样单通道并更新滤波值。
-// 首次得到有效读数时用它填满整个缓冲区，避免启动瞬间均值偏低导致误加热。
+// 未播种（上电或刚恢复）时先播种再发布，保证首个可用值就是窗口的值。
 // NAN 读数不写入缓冲区，直接标记该通道无效；同时清除播种标志，使恢复后
 // 的第一帧重新填满缓冲区，避免残留故障前的旧温度拉偏均值（可能导致
 // 实际已超温仍在加热）。
 static void sampleLayer(uint8_t layer) {
-  float t = readNtcTemp(NTC_PINS[layer]);
-
-  if (isnan(t)) {
-    layerTemp[layer]  = NAN;
-    layerValid[layer] = false;
-    filterSeeded[layer] = false;
-    return;
-  }
-
   if (!filterSeeded[layer]) {
-    for (uint8_t i = 0; i < FILTER_SAMPLES; i++) {
-      filterBuf[layer][i] = t;
+    if (!seedFilter(layer)) {
+      layerTemp[layer]  = NAN;
+      layerValid[layer] = false;
+      return;
     }
-    filterIdx[layer]  = 0;
-    filterSeeded[layer] = true;
   } else {
+    float t = readNtcTemp(NTC_PINS[layer]);
+    // 原始读数越界（含 NAN）立即判故障并关断，不要只靠滑动平均去“滞后”反映：
+    // 否则缓慢漂到越界（实测 A6 悬空从 -3℃ 漂到 -22℃）时，滤波后的旧值
+    // 仍在合法区间，SSR 会继续加热好几秒。
+    if (!isTempValid(t)) {
+      layerTemp[layer]    = NAN;
+      layerValid[layer]   = false;
+      filterSeeded[layer] = false;
+      return;
+    }
     filterBuf[layer][filterIdx[layer]] = t;
     filterIdx[layer] = (uint8_t)((filterIdx[layer] + 1) % FILTER_SAMPLES);
   }
@@ -532,6 +622,54 @@ static void logStatus() {
   Serial.println();
 }
 
+/*
+ * 排查用：每路原始 ADC、ADC 引脚电压（按 5.00V 参考估算）和反算出的 NTC 阻值。
+ * 只在 DEBUG_SENSOR = 1 时编译进来；把这里的阻值和万用表实测的探头阻值对比，
+ * 就能分清是“分压/接线问题”还是“探头参数问题”：
+ *   · 阻值≈万用表实测值，但温度仍不对   → 探头不是 10k/B3950，改 R_NTC / B_VALUE
+ *   · 阻值差很多、电压接近 0V 或 5V     → 分压接错：上拉缺失、上拉到 RAW/3.3V、串了别的电阻
+ *   · 手捏热探头时温度反而下降         → 分压接反，把 NTC_INVERTED 置 1
+ */
+#if DEBUG_SENSOR
+static void logSensors() {
+  Serial.print(F("ADC"));
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    int adc = readAdcStable(NTC_PINS[i]);
+    Serial.print(F(" L"));
+    Serial.print((int)(i + 1));
+    Serial.print('=');
+    Serial.print(adc);
+    if (adc < 5 || adc > 1018) {
+      Serial.print(adc < 5 ? F("(GND)") : F("(OPEN)"));
+      continue;
+    }
+    Serial.print('(');
+    Serial.print(adc * 5.0 / ADC_MAX, 2);
+    Serial.print(F("V,"));
+#if NTC_INVERTED
+    Serial.print(R_REF * (ADC_MAX - (float)adc) / (float)adc, 0);
+#else
+    Serial.print(R_REF * (float)adc / (ADC_MAX - (float)adc), 0);
+#endif
+    Serial.print(F("R"));
+    // 先读完 ADC 再做上拉测试，避免上拉抬高节点影响上面这个读数
+    if (pinFloating(NTC_PINS[i])) Serial.print(F(" FLOAT"));
+    // T = 本控制周期实际发布的值（滤波后），V = 该路是否有效；
+    // 上位 ADC 好看但 T=-- / V0 时，就是采样瞬间偶发无效（虚接/干扰）。
+    Serial.print(F(" T"));
+    if (layerValid[i]) {
+      Serial.print(layerTemp[i], 1);
+    } else {
+      Serial.print(F("--"));
+    }
+    Serial.print(F(" V"));
+    Serial.print(layerValid[i] ? 1 : 0);
+    Serial.print(')');
+  }
+  Serial.println();
+}
+#endif   // DEBUG_SENSOR
+
 // ====================== 控制周期 ======================
 
 static void runControlCycle() {
@@ -539,6 +677,8 @@ static void runControlCycle() {
   faultCount = 0;
   faultMask  = 0;
 
+  // 每一路完全独立：各自采样、各自判定、各自控温，
+  // 一路探头坏了只关那一路，不会连带其它通道。
   for (uint8_t i = 0; i < LAYER_COUNT; i++) {
     sampleLayer(i);
     controlLayer(i);
@@ -550,6 +690,9 @@ static void runControlCycle() {
   }
 
   logStatus();
+#if DEBUG_SENSOR
+  logSensors();
+#endif
 }
 
 // ====================== 初始化 ======================
@@ -582,6 +725,14 @@ void setup() {
   // 读取上次保存的设定值；数据无效（首次上电/校验失败）时写入默认值
   if (!loadConfig()) {
     saveConfig();
+  }
+
+  // 上电先等 5V、ADC 基准与 NTC 分压点稳定（期间 SSR 保持关闭）。
+  // 复位后第一次转换、第一次播种都发生在最不可靠的瞬间，直接采信会得到
+  // 偏差较大的起始温度，并被填满滤波窗口、影响前 8 秒的显示与加热判断。
+  delay(STARTUP_SETTLE_MS);
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    (void)analogRead(NTC_PINS[i]);   // 丢弃使能 ADC / 切换通道后的首次转换
   }
 
   uint32_t now = millis();
