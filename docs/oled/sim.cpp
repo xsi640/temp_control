@@ -48,9 +48,10 @@ static void render(const char *name, const UiFrameState &st, bool asleep = false
   dumpPbm(name, g.getU8g2());
 }
 
-static UiChannelState ch(float t, bool valid, bool on) {
+static UiChannelState ch(float t, float target, bool valid, bool on) {
   UiChannelState c;
   c.temp = t;
+  c.target = target;
   c.valid = valid;
   c.on = on;
   return c;
@@ -59,25 +60,25 @@ static UiChannelState ch(float t, bool valid, bool on) {
 int main(void) {
   UiFrameState run;
   run.mode = UI_RUN;
-  run.target = 32.0f;
+  run.editChannel = 0;
   run.hyst = 0.8f;
   run.heatCount = 2;
-  run.ch[0] = ch(31.4f, true, true);
-  run.ch[1] = ch(30.9f, true, true);
-  run.ch[2] = ch(32.4f, true, false);
-  run.ch[3] = ch(31.8f, true, false);
-  run.ch[4] = ch(32.1f, true, false);
-  run.ch[5] = ch(32.0f, true, false);
+  run.ch[0] = ch(31.4f, 32.0f, true, true);
+  run.ch[1] = ch(30.9f, 32.0f, true, true);
+  run.ch[2] = ch(32.4f, 32.0f, true, false);
+  run.ch[3] = ch(31.8f, 32.0f, true, false);
+  run.ch[4] = ch(32.1f, 32.0f, true, false);
+  run.ch[5] = ch(32.0f, 32.0f, true, false);
   render("frame-run-heat.pbm", run);
 
   UiFrameState idle = run;
   idle.heatCount = 0;
-  idle.ch[0] = ch(32.3f, true, false);
-  idle.ch[1] = ch(32.1f, true, false);
-  idle.ch[2] = ch(32.4f, true, false);
-  idle.ch[3] = ch(31.8f, true, false);
-  idle.ch[4] = ch(32.1f, true, false);
-  idle.ch[5] = ch(32.0f, true, false);
+  idle.ch[0] = ch(32.3f, 32.0f, true, false);
+  idle.ch[1] = ch(32.1f, 32.0f, true, false);
+  idle.ch[2] = ch(32.4f, 32.0f, true, false);
+  idle.ch[3] = ch(31.8f, 32.0f, true, false);
+  idle.ch[4] = ch(32.1f, 32.0f, true, false);
+  idle.ch[5] = ch(32.0f, 32.0f, true, false);
   render("frame-run-idle.pbm", idle);
 
   UiFrameState setTemp = run;
@@ -89,7 +90,7 @@ int main(void) {
   render("frame-edit-hyst.pbm", setHyst);
 
   UiFrameState fault = run;
-  fault.ch[2] = ch(0.0f, false, false);
+  fault.ch[2] = ch(0.0f, 32.0f, false, false);
   fault.heatCount = 2;
   render("frame-fault.pbm", fault);
 

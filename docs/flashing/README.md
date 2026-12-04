@@ -167,13 +167,14 @@ avrdude -C /path/to/avrdude.conf -v -p atmega328p -c arduino -P COM3 -b 57600 -D
 
 ```text
 6-channel temp controller ready
-SET 32.0 HY 0.8 HEAT 0 | L1 ERR | L2 ERR | L3 ERR | L4 ERR | L5 ERR | L6 ERR
+SET L1=28.0 L2=28.0 L3=28.0 L4=28.0 L5=28.0 L6=28.0 HY 0.8 HEAT 0 | L1 ERR | L2 ERR | L3 ERR | L4 ERR | L5 ERR | L6 ERR
 ```
 
 - 第一行出现 `6-channel temp controller ready`，说明固件已运行。
 - 之后每秒输出一行状态；没有接 NTC 时显示 `ERR` 且 SSR 关闭，这是正常现象。
-- OLED 顶部应显示大号 `32.0C`，右上角为 `HY 0.8C` 和 `HEAT 0/6`，下面 2 列 × 3 行对应 6 个通道。
-- 如果之前保存过设定值，`SET` 可能不是 32.0，这是 EEPROM 恢复的结果，不是烧录失败。
+- OLED 顶部应显示 `HY 0.8C` 和 `HEAT 0/6`，下面 2 列 × 3 行只显示 6 路实测温度与加热状态。
+- 长按进入编辑后，6 个格子切换为只显示各路目标温度；再长按保存并返回运行界面。
+- 如果之前保存过设定值，`SET1`–`SET6` 可能不是 28.0，这是 EEPROM 恢复的结果，不是烧录失败。
 
 ## 常见烧录错误
 

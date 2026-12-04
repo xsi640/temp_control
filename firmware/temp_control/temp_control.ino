@@ -3,8 +3,8 @@
 
 功能概述：
   通过 6 路 NTC 热敏电阻采集各通道温度，经 ADC 多次采样、滑动平均滤波后，
-  与设定温度比较，采用带回差的开关控制驱动 SSR 加热。
-  旋转编码器可在线调节「设定温度」与「回差」，OLED 实时显示各通道温度与加热状态，
+  与各通道自己的设定温度比较，采用带回差的开关控制驱动 SSR 加热。
+  旋转编码器可在线调节每一路的设定温度与全局回差，OLED 实时显示各通道温度与加热状态，
   无操作时自动息屏，任意按键或旋转即唤醒。
 
 【接线方式：上拉电阻】
@@ -35,7 +35,7 @@
   6. 回差控制                  —— 防止 SSR 在目标温度附近频繁抖动
   7. 超温/低温软件保护          —— 温度越界立即强制关闭加热
   8. NAN 统一处理              —— 任何异常读数均视为不安全，直接关断
-  9. 设定值掉电保存            —— 存于 EEPROM，带魔数/版本/CRC8 校验
+  9. 分路设定值掉电保存        —— 6 路设定值存于 EEPROM，带魔数/版本/CRC8 校验
  10. 按内容刷新屏幕            —— 显示内容未变时不重绘，减少 I2C 流量
 */
 
@@ -94,8 +94,18 @@
 #define HYST_MAX        5.0   // 回差可调上限（℃）
 #define HYST_STEP       0.1   // 回差调节步进（℃）
 
-#define DEFAULT_TARGET  32.0  // 上电默认设定温度（℃）
 #define DEFAULT_HYST    0.8   // 上电默认回差（℃）
+
+// 每一路上电默认设定温度（℃）。EEPROM 中没有有效配置时使用这些值。
+// 也可以通过 setChannelTarget(layer, tempC, true) 在代码里动态修改。
+static const float DEFAULT_TARGET_TEMPS[LAYER_COUNT] = {
+  28.0f,  // 通道 1
+  28.0f,  // 通道 2
+  28.0f,  // 通道 3
+  28.0f,  // 通道 4
+  28.0f,  // 通道 5
+  28.0f,  // 通道 6
+};
 
 // ====================== 引脚定义 ======================
 
@@ -108,15 +118,18 @@ const uint8_t SSR_PINS[LAYER_COUNT] = {5, 6, 7, 8, 9, 10};
 #define ENC_A_PIN    2   // 编码器 A 相（INT0）
 #define ENC_B_PIN    3   // 编码器 B 相（INT1）
 #define ENC_BTN_PIN  4   // 编码器按键（内部上拉，按下为低）
+#if ENC_BTN_PIN != 4
+#error "PCINT button handler below assumes D4 = PD4 = PCINT20"
+#endif
 
 // ====================== 时间参数 ======================
 
 #define CONTROL_INTERVAL_MS  1000UL  // 测温 + 控制周期
 #define STARTUP_SETTLE_MS     500UL  // 上电后等待电源/ADC/分压点稳定的时间
-#define SCREEN_SLEEP_MS     30000UL  // 无操作息屏时间
+#define SCREEN_SLEEP_MS     60000UL  // 无操作息屏时间
 #define EDIT_TIMEOUT_MS     10000UL  // 编辑模式无操作退回时间
 #define LONG_PRESS_MS         800UL  // 长按判定
-#define BTN_DEBOUNCE_MS        30UL  // 按键消抖
+#define BTN_DEBOUNCE_MS        15UL  // 按键消抖（引脚中断内使用）
 #define ENC_COUNTS_PER_STEP     4    // 编码器每档对应的正交计数
 
 // ====================== 全局状态 ======================
@@ -130,7 +143,7 @@ static bool  layerValid[LAYER_COUNT];
 static bool  ssrOn[LAYER_COUNT];
 static uint8_t faultStreak[LAYER_COUNT];   // 连续异常周期数，用于屏蔽偶发干扰
 
-static float   targetTemp = DEFAULT_TARGET;
+static float   targetTemps[LAYER_COUNT];
 static float   hysteresis = DEFAULT_HYST;
 static uint8_t heatCount  = 0;
 static uint8_t faultCount = 0;
@@ -141,21 +154,26 @@ static volatile uint8_t encPrev = 0;
 static int32_t encLastRaw   = 0;
 static int32_t encRemainder = 0;
 
-// 按键状态
-static bool     btnRawPrev = false;
-static bool     btnStable  = false;
-static uint32_t btnChangedAt = 0;
-static uint32_t btnPressedAt = 0;
-static bool     btnLongFired = false;
+// 按键状态。D4 没有外部中断，使用 PCINT2（PD4 / PCINT20）捕获边沿，
+// 这样即使主循环被测温或串口输出阻塞，短按也不会整个丢失。
+static volatile bool     btnIsrStable     = false;
+static volatile uint32_t btnIsrChangedAt  = 0;
+static volatile uint32_t btnIsrPressedAt  = 0;
+static volatile bool     btnIsrLongFired  = false;
+static volatile uint8_t  btnShortPending  = 0;
+static volatile uint8_t  btnLongPending   = 0;
+static bool              btnHeld          = false;
 
 // 界面状态
 static UiMode   uiMode = UI_RUN;
 static bool     displayOn = true;
+static uint8_t  editChannel = 0;   // 当前编辑/显示设定值的通道
 
 // 上次绘制的内容快照。新一帧文本与之完全相同时跳过整屏刷新。
 struct DisplaySnapshot {
   uint8_t mode;
-  int16_t targetC10;
+  uint8_t editChannel;
+  int16_t targetC10[LAYER_COUNT];
   int16_t hystC10;
   int16_t layerC10[LAYER_COUNT];
   uint8_t flags[LAYER_COUNT];   // bit0 = 该通道读数有效，bit1 = 正在加热
@@ -174,14 +192,14 @@ U8G2_SSD1306_128X64_NONAME_1_HW_I2C oled(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
 
 #define CFG_ADDR      0
 #define CFG_MAGIC     0x5443   // 'TC'
-#define CFG_VERSION   1
+#define CFG_VERSION   2
 
 // 落盘格式：魔数 + 版本 + CRC8，任一不符即视为无效数据，回退默认值。
 // 温度以 0.1℃ 为单位的整数存储，避免浮点表示差异导致读回值抖动。
 struct PersistConfig {
   uint16_t magic;
   uint8_t  version;
-  int16_t  targetC10;   // 设定温度 x 10
+  int16_t  targetC10[LAYER_COUNT];   // 每路设定温度 x 10
   int16_t  hystC10;     // 回差 x 10
   uint8_t  crc;         // 前面各字节的 CRC8
 };
@@ -207,23 +225,31 @@ static bool loadConfig() {
   if (cfg.magic != CFG_MAGIC || cfg.version != CFG_VERSION) return false;
   if (crc8((const uint8_t *)&cfg, offsetof(PersistConfig, crc)) != cfg.crc) return false;
 
-  float t = cfg.targetC10 / 10.0f;
-  float h = cfg.hystC10 / 10.0f;
+  float targets[LAYER_COUNT];
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    float t = cfg.targetC10[i] / 10.0f;
+    if (t < TARGET_MIN || t > TARGET_MAX) return false;
+    targets[i] = t;
+  }
 
-  if (t < TARGET_MIN || t > TARGET_MAX) return false;
+  float h = cfg.hystC10 / 10.0f;
   if (h < HYST_MIN || h > HYST_MAX) return false;
 
-  targetTemp = t;
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    targetTemps[i] = targets[i];
+  }
   hysteresis = h;
   return true;
 }
 
-// 当前设定值写入 EEPROM。仅在退出编辑模式时调用，避免频繁擦写缩短寿命。
+// 6 路设定值和回差写入 EEPROM。UI 编辑只在退出时调用，避免频繁擦写缩短寿命。
 static void saveConfig() {
-  PersistConfig cfg;
+  PersistConfig cfg = {};
   cfg.magic     = CFG_MAGIC;
   cfg.version   = CFG_VERSION;
-  cfg.targetC10 = (int16_t)lroundf(targetTemp * 10.0f);
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    cfg.targetC10[i] = (int16_t)lroundf(targetTemps[i] * 10.0f);
+  }
   cfg.hystC10   = (int16_t)lroundf(hysteresis * 10.0f);
   cfg.crc       = crc8((const uint8_t *)&cfg, offsetof(PersistConfig, crc));
 
@@ -236,6 +262,34 @@ static void flushConfig() {
   if (configDirty) {
     saveConfig();
   }
+}
+
+/*
+ * 代码控制接口：设置指定通道的设定温度（℃）。
+ *   layer      0..LAYER_COUNT-1，对应通道 1..6
+ *   tempC      超出 TARGET_MIN..TARGET_MAX 时自动夹到边界
+ *   persistNow true = 立即写 EEPROM；false = 等下一次 flushConfig()
+ * 返回 false 表示通道号无效或温度不是有限数。
+ */
+static bool setChannelTarget(uint8_t layer, float tempC, bool persistNow = false) {
+  if (layer >= LAYER_COUNT || !isfinite(tempC)) return false;
+
+  if (tempC < TARGET_MIN) tempC = TARGET_MIN;
+  if (tempC > TARGET_MAX) tempC = TARGET_MAX;
+  tempC = roundf(tempC * 10.0f) / 10.0f;
+
+  if (tempC == targetTemps[layer]) return true;
+  targetTemps[layer] = tempC;
+  configDirty = true;
+
+  if (persistNow) {
+    saveConfig();
+  }
+  return true;
+}
+
+static float getChannelTarget(uint8_t layer) {
+  return (layer < LAYER_COUNT) ? targetTemps[layer] : NAN;
 }
 
 // ====================== ADC 稳定读取 ======================
@@ -450,13 +504,14 @@ static void sampleLayer(uint8_t layer) {
  */
 static void controlLayer(uint8_t layer) {
   bool on = ssrOn[layer];
+  const float target = targetTemps[layer];
 
   if (!layerValid[layer] || faultStreak[layer] > 0) {
     on = false;
   } else if (on) {
-    if (layerTemp[layer] > targetTemp + hysteresis) on = false;
+    if (layerTemp[layer] > target + hysteresis) on = false;
   } else {
-    if (layerTemp[layer] < targetTemp - hysteresis) on = true;
+    if (layerTemp[layer] < target - hysteresis) on = true;
   }
 
   ssrOn[layer] = on;
@@ -513,24 +568,37 @@ static void wakeDisplay(uint32_t now) {
 
 static void onShortPress(uint32_t now) {
   wakeDisplay(now);
+
+  // 运行界面短按只唤醒屏幕，不进入编辑；修改必须先长按。
+  if (uiMode == UI_RUN) return;
+
   lastEditAt = now;
 
-  if (uiMode == UI_RUN) {
-    uiMode = UI_SET_TEMP;
-  } else if (uiMode == UI_SET_TEMP) {
-    uiMode = UI_SET_HYST;
+  if (uiMode == UI_SET_TEMP) {
+    if (editChannel + 1 < LAYER_COUNT) {
+      editChannel++;
+    } else {
+      uiMode = UI_SET_HYST;
+    }
   } else {
-    uiMode = UI_RUN;
-    flushConfig();          // 退出编辑模式：立即落盘
+    uiMode = UI_SET_TEMP;
+    editChannel = 0;
   }
 }
 
 static void onLongPress(uint32_t now) {
   wakeDisplay(now);
-  if (uiMode != UI_RUN) {
-    flushConfig();          // 退出编辑模式：立即落盘
+
+  if (uiMode == UI_RUN) {
+    // 长按进入编辑模式，之后旋转才会修改当前项。
+    uiMode = UI_SET_TEMP;
+    editChannel = 0;
+    lastEditAt = now;
+  } else {
+    // 编辑中再长按：保存并返回运行界面。
+    flushConfig();
+    uiMode = UI_RUN;
   }
-  uiMode = UI_RUN;
 }
 
 static void onRotate(int steps, uint32_t now) {
@@ -538,10 +606,8 @@ static void onRotate(int steps, uint32_t now) {
   if (steps == 0 || uiMode == UI_RUN) return;
 
   if (uiMode == UI_SET_TEMP) {
-    float v = targetTemp + steps * TARGET_STEP;
-    if (v < TARGET_MIN) v = TARGET_MIN;
-    if (v > TARGET_MAX) v = TARGET_MAX;
-    targetTemp = roundf(v * 10.0f) / 10.0f;
+    float v = targetTemps[editChannel] + steps * TARGET_STEP;
+    setChannelTarget(editChannel, v);
   } else {
     float v = hysteresis + steps * HYST_STEP;
     if (v < HYST_MIN) v = HYST_MIN;
@@ -553,30 +619,71 @@ static void onRotate(int steps, uint32_t now) {
   configDirty   = true;
 }
 
-static void pollButton(uint32_t now) {
-  bool raw = (digitalRead(ENC_BTN_PIN) == LOW);
+/*
+ * D4 = PD4 = PCINT20。引脚变化中断只负责记录消抖后的状态和“已完成的点击”，
+ * 主循环再处理短按/长按。这样主循环被测温、播种或串口输出阻塞时，短按边沿
+ * 仍会被保存下来，不会像纯轮询那样整个漏掉。
+ */
+ISR(PCINT2_vect) {
+  bool raw = (PIND & _BV(PD4)) == 0;   // 按下为低
+  if (raw == btnIsrStable) return;
 
-  if (raw != btnRawPrev) {
-    btnRawPrev  = raw;
-    btnChangedAt = now;
+  uint32_t now = millis();
+  if (now - btnIsrChangedAt < BTN_DEBOUNCE_MS) return;
+
+  btnIsrChangedAt = now;
+  btnIsrStable    = raw;
+
+  if (raw) {
+    btnIsrPressedAt = now;
+    btnIsrLongFired = false;
+  } else if (!btnIsrLongFired) {
+    if ((now - btnIsrPressedAt) >= LONG_PRESS_MS) {
+      if (btnLongPending < 255) btnLongPending++;
+    } else {
+      if (btnShortPending < 255) btnShortPending++;
+    }
   }
-  if (now - btnChangedAt < BTN_DEBOUNCE_MS) return;
+}
 
-  if (raw != btnStable) {
-    btnStable = raw;
-    if (btnStable) {
-      btnPressedAt = now;
-      btnLongFired = false;
+static void pollButton(uint32_t now) {
+  uint8_t shorts;
+  uint8_t longs;
+  bool pressed;
+  bool longFired;
+  uint32_t pressedAt;
+
+  uint8_t sreg = SREG;
+  cli();
+  shorts = btnShortPending;
+  longs  = btnLongPending;
+  btnShortPending = 0;
+  btnLongPending  = 0;
+  pressed   = btnIsrStable;
+  longFired = btnIsrLongFired;
+  pressedAt = btnIsrPressedAt;
+  SREG = sreg;
+
+  for (uint8_t i = 0; i < shorts; i++) onShortPress(now);
+  for (uint8_t i = 0; i < longs; i++) onLongPress(now);
+
+  if (pressed != btnHeld) {
+    btnHeld = pressed;
+    if (pressed) {
       wakeDisplay(now);
       if (uiMode != UI_RUN) lastEditAt = now;
-    } else if (!btnLongFired) {
-      onShortPress(now);
     }
   }
 
-  if (btnStable && !btnLongFired && (now - btnPressedAt) >= LONG_PRESS_MS) {
-    btnLongFired = true;
-    onLongPress(now);
+  if (pressed && !longFired && (now - pressedAt) >= LONG_PRESS_MS) {
+    sreg = SREG;
+    cli();
+    bool canFire = btnIsrStable && !btnIsrLongFired &&
+                   btnShortPending == 0 && btnLongPending == 0;
+    if (canFire) btnIsrLongFired = true;
+    SREG = sreg;
+
+    if (canFire) onLongPress(now);
   }
 }
 
@@ -586,7 +693,10 @@ static void pollButton(uint32_t now) {
 // 温度按 0.1℃ 量化，与 dtostrf(x, 4, 1) 的显示精度一致。
 static void captureSnapshot(DisplaySnapshot &snap) {
   snap.mode      = (uint8_t)uiMode;
-  snap.targetC10 = (int16_t)lroundf(targetTemp * 10.0f);
+  snap.editChannel = editChannel;
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    snap.targetC10[i] = (int16_t)lroundf(targetTemps[i] * 10.0f);
+  }
   snap.hystC10   = (int16_t)lroundf(hysteresis * 10.0f);
 
   for (uint8_t i = 0; i < LAYER_COUNT; i++) {
@@ -601,10 +711,11 @@ static void captureSnapshot(DisplaySnapshot &snap) {
 }
 
 static bool snapshotEquals(const DisplaySnapshot &a, const DisplaySnapshot &b) {
-  if (a.mode != b.mode || a.targetC10 != b.targetC10 || a.hystC10 != b.hystC10) {
+  if (a.mode != b.mode || a.editChannel != b.editChannel || a.hystC10 != b.hystC10) {
     return false;
   }
   for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    if (a.targetC10[i] != b.targetC10[i]) return false;
     if (a.layerC10[i] != b.layerC10[i] || a.flags[i] != b.flags[i]) return false;
   }
   return true;
@@ -612,12 +723,13 @@ static bool snapshotEquals(const DisplaySnapshot &a, const DisplaySnapshot &b) {
 
 static void buildUiState(UiFrameState &st) {
   st.mode = (uint8_t)uiMode;
-  st.target = targetTemp;
+  st.editChannel = editChannel;
   st.hyst = hysteresis;
   st.heatCount = heatCount;
 
   for (uint8_t i = 0; i < LAYER_COUNT; i++) {
     st.ch[i].temp = layerTemp[i];
+    st.ch[i].target = getChannelTarget(i);
     st.ch[i].valid = layerValid[i];
     st.ch[i].on = ssrOn[i];
   }
@@ -650,8 +762,13 @@ static void refreshDisplay() {
 // ====================== 串口日志 ======================
 
 static void logStatus() {
-  Serial.print(F("SET "));
-  Serial.print(targetTemp, 1);
+  Serial.print(F("SET"));
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    Serial.print(F(" L"));
+    Serial.print((int)(i + 1));
+    Serial.print('=');
+    Serial.print(targetTemps[i], 1);
+  }
   Serial.print(F(" HY "));
   Serial.print(hysteresis, 1);
   Serial.print(F(" HEAT "));
@@ -765,13 +882,35 @@ void setup() {
   attachInterrupt(digitalPinToInterrupt(ENC_A_PIN), encoderISR, CHANGE);
   attachInterrupt(digitalPinToInterrupt(ENC_B_PIN), encoderISR, CHANGE);
 
+  // 按键 D4 使用 PCINT2（PD4 / PCINT20）捕获边沿，避免主循环阻塞时漏按。
+  uint32_t btnInitMs = millis();
+  btnIsrStable    = (digitalRead(ENC_BTN_PIN) == LOW);
+  btnIsrChangedAt = btnInitMs;
+  btnIsrPressedAt = btnInitMs;
+  btnIsrLongFired = false;
+  btnShortPending = 0;
+  btnLongPending  = 0;
+  btnHeld         = false;
+  PCIFR  = _BV(PCIF2);       // 清除可能存在的旧标志
+  PCMSK2 = _BV(PCINT20);     // 只使能 PD4
+  PCICR |= _BV(PCIE2);
+
   oled.begin();
   oled.setPowerSave(0);
 
-  // 读取上次保存的设定值；数据无效（首次上电/校验失败）时写入默认值
+  // 先装入每路默认值；EEPROM 中有有效配置时再覆盖。
+  // 数据无效（首次上电/校验失败/旧版本格式）时把默认值写回 EEPROM。
+  for (uint8_t i = 0; i < LAYER_COUNT; i++) {
+    targetTemps[i] = DEFAULT_TARGET_TEMPS[i];
+  }
+  hysteresis = DEFAULT_HYST;
+
   if (!loadConfig()) {
     saveConfig();
   }
+
+  // 如需在代码里覆盖 EEPROM 中的分路设定，可在这里调用，例如：
+  // setChannelTarget(0, 30.0f, true);   // 通道 1 = 30.0℃
 
   // 上电先等 5V、ADC 基准与 NTC 分压点稳定（期间 SSR 保持关闭）。
   // 复位后第一次转换、第一次播种都发生在最不可靠的瞬间，直接采信会得到
