@@ -27,15 +27,16 @@
 依赖库：U8g2（Arduino 库管理器搜索 "U8g2" by oliver）
 
 安全机制：
-  1. ADC 多次采样取平均        —— 抑制随机干扰
+  1. ADC 去极值平均            —— 剔除单点尖峰，抑制随机干扰
   2. NTC 电阻/温度合理性校验    —— 识别断线、短路、干扰
-  3. 滑动平均滤波              —— 平滑温度曲线，防误动作
-  4. 启动预热 + 中位数播种      —— 上电先稳定，再用多次读数的中位数填满缓冲
-  5. 回差控制                  —— 防止 SSR 在目标温度附近频繁抖动
-  6. 超温/低温软件保护          —— 温度越界立即强制关闭加热
-  7. NAN 统一处理              —— 任何异常读数均视为不安全，直接关断
-  8. 设定值掉电保存            —— 存于 EEPROM，带魔数/版本/CRC8 校验
-  9. 按内容刷新屏幕            —— 显示内容未变时不重绘，减少 I2C 流量
+  3. 异常重读 + 连续确认        —— 偶发噪声不误报，连续异常才判故障
+  4. 滑动平均滤波              —— 平滑温度曲线，防误动作
+  5. 启动预热 + 中位数播种      —— 上电先稳定，再用多次读数的中位数填满缓冲
+  6. 回差控制                  —— 防止 SSR 在目标温度附近频繁抖动
+  7. 超温/低温软件保护          —— 温度越界立即强制关闭加热
+  8. NAN 统一处理              —— 任何异常读数均视为不安全，直接关断
+  9. 设定值掉电保存            —— 存于 EEPROM，带魔数/版本/CRC8 校验
+ 10. 按内容刷新屏幕            —— 显示内容未变时不重绘，减少 I2C 流量
 */
 
 #include <math.h>
@@ -50,8 +51,12 @@
 #error "UI_CHANNELS must match LAYER_COUNT"
 #endif
 #define FILTER_SAMPLES  8     // 滑动平均滤波窗口长度（每通道独立缓冲）
-#define ADC_SAMPLES     5     // 每次测温的 ADC 采样次数（取平均抗干扰）
+#define ADC_SAMPLES     7     // 每次测温的 ADC 过采样次数：排序后丢掉最大/最小各 1 个
+#if ADC_SAMPLES < 3
+#error "ADC_SAMPLES must be >= 3"
+#endif
 #define SEED_SAMPLES    5     // 播种滤波窗口时的独立读数次数（取中位数）
+#define FAULT_CONFIRM_CYCLES 3 // 连续多少个控制周期异常才判故障（异常当周期仍立即关断）
 
 #define R_REF      10000.0    // 上拉电阻阻值（Ω），接在 VCC 与 ADC 引脚之间
 #define R_NTC      10000.0    // NTC 在 25℃ 时的标称阻值（Ω）
@@ -70,11 +75,13 @@
 // 1 = 串口额外输出每路原始 ADC / 引脚电压 / 反算出的 NTC 阻值（排查用，平时保持 0）
 #define DEBUG_SENSOR  0
 
-// 悬空检测：临时打开引脚内部上拉再读一次 ADC。真实分压只会被抬高到 600 左右，
-// 而悬空引脚会被直接拉到 VCC。高于阈值即判定“该引脚没接外部电路”。
+// 悬空检测：临时打开引脚内部上拉再读一次 ADC。真实分压里外部 10k 上拉与内部
+// 上拉（20–50k）并联，即使探头到 -20℃（约 100k）节点也只到 4.7V 左右；
+// 而引脚上什么都没接时会被直接拉到 VCC（≥1010）。阈值取 1000 既不会把低温
+// 探头误判成断路，又能识别完全悬空的引脚。
 // 注意：A6 / A7 只能做模拟输入、没有内部上拉，无法这样检测；
 // 通道 5 / 6 的断路/悬空只能靠 R_NTC_MAX 与硬件 10k 上拉识别（上拉必须装齐）。
-#define FLOAT_TEST_ADC        900
+#define FLOAT_TEST_ADC        1000
 #define FLOAT_TEST_SETTLE_MS   20
 
 #define TEMP_MAX_LIMIT  45.0  // 软件超温保护上限（℃）
@@ -121,13 +128,12 @@ static bool    filterSeeded[LAYER_COUNT];
 static float layerTemp[LAYER_COUNT];
 static bool  layerValid[LAYER_COUNT];
 static bool  ssrOn[LAYER_COUNT];
+static uint8_t faultStreak[LAYER_COUNT];   // 连续异常周期数，用于屏蔽偶发干扰
 
 static float   targetTemp = DEFAULT_TARGET;
 static float   hysteresis = DEFAULT_HYST;
 static uint8_t heatCount  = 0;
 static uint8_t faultCount = 0;
-static uint8_t faultMask   = 0;   // 每 bit 对应一个通道是否故障
-static uint8_t prevFaultMask = 0;
 
 // 编码器（中断内更新）
 static volatile int32_t encRaw  = 0;
@@ -235,15 +241,33 @@ static void flushConfig() {
 // ====================== ADC 稳定读取 ======================
 
 /*
- * 连续采样 ADC_SAMPLES 次取平均，每次间隔 2ms 错开噪声。
+ * 连续采样 ADC_SAMPLES 次，排序后去掉最小值和最大值各 1 个，再对中间样本求平均。
+ * 2ms 间隔让采样点落在不同的电源/开关噪声相位上；去极值可挡住单次静电、
+ * SSR 通断或射频尖峰，避免一个坏点把整次测温判成故障。
  */
 static int readAdcStable(uint8_t pin) {
-  long sum = 0;
+  int samples[ADC_SAMPLES];
   for (uint8_t i = 0; i < ADC_SAMPLES; i++) {
-    sum += analogRead(pin);
+    samples[i] = analogRead(pin);
     delay(2);
   }
-  return (int)(sum / ADC_SAMPLES);
+
+  // 插入排序（样本数很小，直接排在栈上，不引入额外库）
+  for (uint8_t i = 1; i < ADC_SAMPLES; i++) {
+    int key = samples[i];
+    int8_t j = (int8_t)(i - 1);
+    while (j >= 0 && samples[j] > key) {
+      samples[j + 1] = samples[j];
+      j--;
+    }
+    samples[j + 1] = key;
+  }
+
+  long sum = 0;
+  for (uint8_t i = 1; i < ADC_SAMPLES - 1; i++) {
+    sum += samples[i];
+  }
+  return (int)((sum + (ADC_SAMPLES - 2) / 2) / (ADC_SAMPLES - 2));
 }
 
 // ====================== NTC 测温（上拉接法） ======================
@@ -252,7 +276,7 @@ static int readAdcStable(uint8_t pin) {
  * 引脚悬空检测：把引脚临时切成「输入 + 内部上拉」再读一次 ADC。
  * 真实分压里内部上拉（20–50k）与外部上拉并联，只能把节点稍稍抬高：即使是
  * 45℃ 的 4.6k 探头也读不到 610；而引脚上没有外部电路时会被直接拉到 VCC，
- * 读数 >900。这样就能把「探头/上拉没接上」和「温度真的偏低」区分开，
+ * 读数 >1000。这样就能把「探头/上拉没接上」和「温度真的偏低」区分开，
  * 避免把悬空引脚的中间电压当成一个看着合理的温度去控制加热。
  * 返回 true = 该引脚悬空（或仅有电容）。
  */
@@ -358,32 +382,55 @@ static bool seedFilter(uint8_t layer) {
   return true;
 }
 
+/*
+ * 记录一次无效读数。先立即关断该路 SSR，但暂不把界面改成 ERR：
+ * 连续 FAULT_CONFIRM_CYCLES 个控制周期都异常才正式判故障并清空滤波窗口。
+ * 这样偶发的静电/SSR 尖峰只会让该路短暂停热，不会在屏幕上闪故障；
+ * 真正的断线、短路仍会在约 3 秒内被确认。
+ */
+static void noteSensorFault(uint8_t layer) {
+  ssrOn[layer] = false;
+  digitalWrite(SSR_PINS[layer], LOW);
+
+  if (faultStreak[layer] < FAULT_CONFIRM_CYCLES) {
+    faultStreak[layer]++;
+  }
+  if (faultStreak[layer] >= FAULT_CONFIRM_CYCLES) {
+    layerTemp[layer]    = NAN;
+    layerValid[layer]   = false;
+    filterSeeded[layer] = false;
+  }
+}
+
 // 采样单通道并更新滤波值。
 // 未播种（上电或刚恢复）时先播种再发布，保证首个可用值就是窗口的值。
-// NAN 读数不写入缓冲区，直接标记该通道无效；同时清除播种标志，使恢复后
-// 的第一帧重新填满缓冲区，避免残留故障前的旧温度拉偏均值（可能导致
-// 实际已超温仍在加热）。
+// 异常读数先立即关断并间隔 5ms 重读一次；仍异常才累计一次待确认故障。
+// 确认故障后清除播种标志，恢复时重新填满缓冲区，避免残留故障前的旧温度
+// 拉偏均值（可能导致实际已超温仍在加热）。
 static void sampleLayer(uint8_t layer) {
   if (!filterSeeded[layer]) {
     if (!seedFilter(layer)) {
-      layerTemp[layer]  = NAN;
-      layerValid[layer] = false;
+      noteSensorFault(layer);
       return;
     }
   } else {
     float t = readNtcTemp(NTC_PINS[layer]);
-    // 原始读数越界（含 NAN）立即判故障并关断，不要只靠滑动平均去“滞后”反映：
-    // 否则缓慢漂到越界（实测 A6 悬空从 -3℃ 漂到 -22℃）时，滤波后的旧值
-    // 仍在合法区间，SSR 会继续加热好几秒。
     if (!isTempValid(t)) {
-      layerTemp[layer]    = NAN;
-      layerValid[layer]   = false;
-      filterSeeded[layer] = false;
-      return;
+      // 第一次异常立即停热，等 5ms 再独立采样一次，避开瞬时尖峰。
+      ssrOn[layer] = false;
+      digitalWrite(SSR_PINS[layer], LOW);
+      delay(5);
+      t = readNtcTemp(NTC_PINS[layer]);
+      if (!isTempValid(t)) {
+        noteSensorFault(layer);
+        return;
+      }
     }
     filterBuf[layer][filterIdx[layer]] = t;
     filterIdx[layer] = (uint8_t)((filterIdx[layer] + 1) % FILTER_SAMPLES);
   }
+
+  faultStreak[layer] = 0;
 
   float sum = 0;
   for (uint8_t i = 0; i < FILTER_SAMPLES; i++) {
@@ -404,7 +451,7 @@ static void sampleLayer(uint8_t layer) {
 static void controlLayer(uint8_t layer) {
   bool on = ssrOn[layer];
 
-  if (!layerValid[layer]) {
+  if (!layerValid[layer] || faultStreak[layer] > 0) {
     on = false;
   } else if (on) {
     if (layerTemp[layer] > targetTemp + hysteresis) on = false;
@@ -657,7 +704,7 @@ static void logSensors() {
     // 先读完 ADC 再做上拉测试，避免上拉抬高节点影响上面这个读数
     if (pinFloating(NTC_PINS[i])) Serial.print(F(" FLOAT"));
     // T = 本控制周期实际发布的值（滤波后），V = 该路是否有效；
-    // 上位 ADC 好看但 T=-- / V0 时，就是采样瞬间偶发无效（虚接/干扰）。
+    // 上位 ADC 好看但 T=-- / V0 时，通常是连续 3 个周期异常（虚接/干扰）。
     Serial.print(F(" T"));
     if (layerValid[i]) {
       Serial.print(layerTemp[i], 1);
@@ -677,7 +724,6 @@ static void logSensors() {
 static void runControlCycle() {
   heatCount  = 0;
   faultCount = 0;
-  faultMask  = 0;
 
   // 每一路完全独立：各自采样、各自判定、各自控温，
   // 一路探头坏了只关那一路，不会连带其它通道。
@@ -685,10 +731,7 @@ static void runControlCycle() {
     sampleLayer(i);
     controlLayer(i);
     if (ssrOn[i]) heatCount++;
-    if (!layerValid[i]) {
-      faultCount++;
-      faultMask |= (uint8_t)(1u << i);
-    }
+    if (!layerValid[i]) faultCount++;
   }
 
   logStatus();
@@ -708,6 +751,7 @@ void setup() {
 
     filterIdx[i]    = 0;
     filterSeeded[i] = false;
+    faultStreak[i]  = 0;
     layerTemp[i]    = NAN;
     layerValid[i]   = false;
     ssrOn[i]        = false;
@@ -760,12 +804,6 @@ void loop() {
   if (now - lastControlAt >= CONTROL_INTERVAL_MS) {
     lastControlAt = now;
     runControlCycle();
-
-    // 出现新故障（按通道比较，避免“一个通道恢复+另一个通道新增”被漏判）时唤醒屏幕
-    if (faultMask & ~prevFaultMask) {
-      wakeDisplay(now);
-    }
-    prevFaultMask = faultMask;
   }
 
   // 编辑模式超时自动退回运行界面，并立即落盘
