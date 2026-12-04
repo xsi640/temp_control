@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2080" height="4286" viewBox="0 0 2080 4286" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
-<title>五路温控系统 · 洞洞板焊接图</title>
-<rect x="0.0" y="0.0" width="2080.0" height="4286.0" rx="0" fill="#ffffff" fill-opacity="1" stroke="none" stroke-width="1.4"/>
-<text x="64.0" y="58.0" font-size="27" fill="#16222f" text-anchor="start" font-weight="700">五路温控系统 · 洞洞板焊接图</text>
-<text x="64.0" y="86.0" font-size="12" fill="#5b6b7c" text-anchor="start" font-weight="400">Arduino Pro Mini（5V/16MHz）· 10cm×15cm 洞洞板（39×59 孔，2.54mm）· 5 路 NTC + 5 路 SSR · OLED + EC11</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="2080" height="4546" viewBox="0 0 2080 4546" font-family="system-ui, -apple-system, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif">
+<title>六路温控系统 · 洞洞板焊接图</title>
+<rect x="0.0" y="0.0" width="2080.0" height="4546.0" rx="0" fill="#ffffff" fill-opacity="1" stroke="none" stroke-width="1.4"/>
+<text x="64.0" y="58.0" font-size="27" fill="#16222f" text-anchor="start" font-weight="700">六路温控系统 · 洞洞板焊接图</text>
+<text x="64.0" y="86.0" font-size="12" fill="#5b6b7c" text-anchor="start" font-weight="400">Arduino Pro Mini（5V/16MHz）· 10cm×15cm 洞洞板（39×59 孔，2.54mm）· 6 路 NTC + 6 路 SSR · OLED + EC11</text>
 <text x="64.0" y="108.0" font-size="10.6" fill="#5b6b7c" text-anchor="start" font-weight="400">孔位写作 (列, 行)：列 0–38 自左向右，行 0–58 自上而下。细线是绝缘跳线（架空、可跨越焊盘），粗线是背面裸铜母线。</text>
 <text x="1180.0" y="56.0" font-size="10.2" fill="#b3261e" text-anchor="start" font-weight="700">焊接提示</text>
 <text x="1180.0" y="74.0" font-size="9.2" fill="#5b6b7c" text-anchor="start" font-weight="400">本图是俯视透视：元件在上，所有焊点在背面；</text>
@@ -335,6 +335,38 @@
 <path d="M562.0 1352.0 L709.0 1352.0 A7.0 7.0 0 0 1 723.0 1352.0 L782.0 1352.0" fill="none" stroke="#2b2b2b" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="562.0" cy="1352.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
 <circle cx="782.0" cy="1352.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<path d="M188.0 1396.0 Q330.1 1043.0 496.0 758.0" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M188.0 1396.0 Q330.1 1043.0 496.0 758.0" fill="none" stroke="#00838f" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="188.0" cy="1396.0" r="3.0" fill="#00838f" stroke="none" stroke-width="1.2"/>
+<circle cx="496.0" cy="758.0" r="3.0" fill="#00838f" stroke="none" stroke-width="1.2"/>
+<path d="M210.0 1396.0 L188.0 1396.0" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M210.0 1396.0 L188.0 1396.0" fill="none" stroke="#a85b1a" stroke-width="1.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="210.0" cy="1396.0" r="3.0" fill="#a85b1a" stroke="none" stroke-width="1.2"/>
+<circle cx="188.0" cy="1396.0" r="3.0" fill="#a85b1a" stroke="none" stroke-width="1.2"/>
+<path d="M210.0 1462.0 L100.0 1462.0" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M210.0 1462.0 L100.0 1462.0" fill="none" stroke="#2b2b2b" stroke-width="1.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="210.0" cy="1462.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<circle cx="100.0" cy="1462.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<path d="M144.0 1396.0 L100.0 1396.0" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M144.0 1396.0 L100.0 1396.0" fill="none" stroke="#2b2b2b" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="144.0" cy="1396.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<circle cx="100.0" cy="1396.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<path d="M562.0 1396.0 Q507.9 1065.0 430.0 802.0" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M562.0 1396.0 Q507.9 1065.0 430.0 802.0" fill="none" stroke="#00838f" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="562.0" cy="1396.0" r="3.0" fill="#00838f" stroke="none" stroke-width="1.2"/>
+<circle cx="430.0" cy="802.0" r="3.0" fill="#00838f" stroke="none" stroke-width="1.2"/>
+<path d="M562.0 1396.0 L562.0 1374.0 L628.0 1374.0" fill="none" stroke="#ffffff" stroke-width="5.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M562.0 1396.0 L562.0 1374.0 L628.0 1374.0" fill="none" stroke="#0f766e" stroke-width="1.6" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="562.0" cy="1396.0" r="3.0" fill="#0f766e" stroke="none" stroke-width="1.2"/>
+<circle cx="628.0" cy="1374.0" r="3.0" fill="#0f766e" stroke="none" stroke-width="1.2"/>
+<path d="M694.0 1374.0 L716.0 1374.0" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M694.0 1374.0 L716.0 1374.0" fill="none" stroke="#d32f2f" stroke-width="1.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="694.0" cy="1374.0" r="3.0" fill="#d32f2f" stroke="none" stroke-width="1.2"/>
+<circle cx="716.0" cy="1374.0" r="3.0" fill="#d32f2f" stroke="none" stroke-width="1.2"/>
+<path d="M562.0 1440.0 L709.0 1440.0 A7.0 7.0 0 0 1 723.0 1440.0 L782.0 1440.0" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M562.0 1440.0 L709.0 1440.0 A7.0 7.0 0 0 1 723.0 1440.0 L782.0 1440.0" fill="none" stroke="#2b2b2b" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="562.0" cy="1440.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<circle cx="782.0" cy="1440.0" r="3.0" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
 <path d="M100.0 274.0 L100.0 1484.0" fill="none" stroke="#2b2b2b" stroke-width="2.6" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
 <path d="M100.0 1484.0 L782.0 1484.0" fill="none" stroke="#2b2b2b" stroke-width="2.6" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
 <path d="M782.0 1484.0 L782.0 296.0" fill="none" stroke="#2b2b2b" stroke-width="2.6" stroke-opacity="0.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5"/>
@@ -572,6 +604,28 @@
 <path d="M602.0 1305.0 L610.0 1305.0" fill="none" stroke="#0f766e" stroke-width="1.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
 <path d="M602.0 1311.0 L610.0 1311.0" fill="none" stroke="#0f766e" stroke-width="1.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
 <text x="613.0" y="1310.2" font-size="5.4" fill="#0f766e" text-anchor="start" font-weight="700">100nF 背</text>
+<rect x="122.0" y="1365.2" width="79.2" height="61.6" rx="3" fill="none" fill-opacity="0.5" stroke="#00838f" stroke-width="1.0" stroke-dasharray="4 3"/>
+<text x="198.2" y="1360.2" font-size="7.8" fill="#00838f" text-anchor="end" font-weight="700">SSR6</text>
+<circle cx="144.0" cy="1396.0" r="3.0" fill="#b3690a" stroke="none" stroke-width="1.2"/>
+<circle cx="188.0" cy="1396.0" r="3.0" fill="#b3690a" stroke="none" stroke-width="1.2"/>
+<text x="142.0" y="1409.0" font-size="6.4" fill="#8b98a6" text-anchor="start" font-weight="400">2P</text>
+<path d="M210.0 1396.0 L210.0 1402.0" fill="none" stroke="#a85b1a" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M210.0 1456.0 L210.0 1462.0" fill="none" stroke="#a85b1a" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="205.0" y="1402.0" width="10.0" height="54.0" rx="2" fill="#fffdf6" fill-opacity="1" stroke="#a85b1a" stroke-width="1.1"/>
+<text x="218.0" y="1432.0" font-size="6.8" fill="#a85b1a" text-anchor="start" font-weight="700">10k</text>
+<rect x="522.4" y="1380.6" width="74.8" height="74.8" rx="3" fill="none" fill-opacity="0.5" stroke="#00838f" stroke-width="1.0" stroke-dasharray="4 3"/>
+<text x="525.4" y="1375.6" font-size="7.8" fill="#00838f" text-anchor="start" font-weight="700">NTC6</text>
+<circle cx="562.0" cy="1396.0" r="3.0" fill="#b3690a" stroke="none" stroke-width="1.2"/>
+<circle cx="562.0" cy="1440.0" r="3.0" fill="#b3690a" stroke="none" stroke-width="1.2"/>
+<path d="M628.0 1374.0 L634.0 1374.0" fill="none" stroke="#a85b1a" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M688.0 1374.0 L694.0 1374.0" fill="none" stroke="#a85b1a" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="634.0" y="1369.0" width="54.0" height="10.0" rx="2" fill="#fffdf6" fill-opacity="1" stroke="#a85b1a" stroke-width="1.1"/>
+<text x="661.0" y="1366.0" font-size="7.0" fill="#a85b1a" text-anchor="middle" font-weight="700">10k</text>
+<path d="M606.0 1396.0 L606.0 1415.0" fill="none" stroke="#0f766e" stroke-width="0.9" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<path d="M606.0 1421.0 L606.0 1440.0" fill="none" stroke="#0f766e" stroke-width="0.9" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<path d="M602.0 1415.0 L610.0 1415.0" fill="none" stroke="#0f766e" stroke-width="1.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<path d="M602.0 1421.0 L610.0 1421.0" fill="none" stroke="#0f766e" stroke-width="1.1" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<text x="613.0" y="1420.2" font-size="5.4" fill="#0f766e" text-anchor="start" font-weight="700">100nF 背</text>
 <text x="723.0" y="318.0" font-size="7.0" fill="#b85555" text-anchor="start" font-weight="600">背面 +5V（绝缘）</text>
 <text x="789.0" y="384.0" font-size="7.0" fill="#777777" text-anchor="start" font-weight="600">背面 GND（裸铜）</text>
 <text x="1140.0" y="158.0" font-size="12" fill="#16222f" text-anchor="start" font-weight="700">② 焊接面：GND 裸铜母线 + +5V 绝缘线</text>
@@ -651,6 +705,11 @@
 <path d="M1597.0 1304.0 L1607.0 1304.0" fill="none" stroke="#0f766e" stroke-width="1.3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1597.0 1312.0 L1607.0 1312.0" fill="none" stroke="#0f766e" stroke-width="1.3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="1611.0" y="1311.0" font-size="5.8" fill="#0f766e" text-anchor="start" font-weight="700">100nF</text>
+<path d="M1602.0 1400.0 L1602.0 1414.0" fill="none" stroke="#0f766e" stroke-width="1.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<path d="M1602.0 1422.0 L1602.0 1436.0" fill="none" stroke="#0f766e" stroke-width="1.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3"/>
+<path d="M1597.0 1414.0 L1607.0 1414.0" fill="none" stroke="#0f766e" stroke-width="1.3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1597.0 1422.0 L1607.0 1422.0" fill="none" stroke="#0f766e" stroke-width="1.3" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1611.0" y="1421.0" font-size="5.8" fill="#0f766e" text-anchor="start" font-weight="700">100nF</text>
 <path d="M1602.0 846.0 L1646.0 846.0" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1602.0 846.0 L1646.0 846.0" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
 <circle cx="1602.0" cy="846.0" r="2.8" fill="#0f766e" stroke="none" stroke-width="1.2"/>
@@ -691,6 +750,14 @@
 <path d="M1602.0 1330.0 L1646.0 1330.0" fill="none" stroke="#2b2b2b" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
 <circle cx="1602.0" cy="1330.0" r="2.8" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
 <circle cx="1646.0" cy="1330.0" r="2.8" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<path d="M1602.0 1396.0 L1646.0 1396.0" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1602.0 1396.0 L1646.0 1396.0" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<circle cx="1602.0" cy="1396.0" r="2.8" fill="#0f766e" stroke="none" stroke-width="1.2"/>
+<circle cx="1646.0" cy="1396.0" r="2.8" fill="#0f766e" stroke="none" stroke-width="1.2"/>
+<path d="M1602.0 1440.0 L1646.0 1440.0" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1602.0 1440.0 L1646.0 1440.0" fill="none" stroke="#2b2b2b" stroke-width="1.4" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<circle cx="1602.0" cy="1440.0" r="2.8" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
+<circle cx="1646.0" cy="1440.0" r="2.8" fill="#2b2b2b" stroke="none" stroke-width="1.2"/>
 <text x="1148.0" y="332.0" font-size="7.4" fill="#8b98a6" text-anchor="start" font-weight="700">GND</text>
 <text x="1236.0" y="288.0" font-size="7.4" fill="#8b98a6" text-anchor="start" font-weight="700">+5V</text>
 <text x="1764.0" y="288.0" font-size="7.4" fill="#8b98a6" text-anchor="start" font-weight="700">+5V</text>
@@ -710,14 +777,16 @@
 <text x="820.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">L4</text>
 <path d="M858.0 1534.0 L884.0 1534.0" fill="none" stroke="#6a1b9a" stroke-width="2.2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="890.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">L5</text>
-<path d="M928.0 1534.0 L954.0 1534.0" fill="none" stroke="#2e7d4f" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="960.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">编码器</text>
-<path d="M1048.0 1534.0 L1074.0 1534.0" fill="none" stroke="#7b1fa2" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1080.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">OLED</text>
-<path d="M1168.0 1534.0 L1194.0 1534.0" fill="none" stroke="#0f766e" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1200.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">电容</text>
-<path d="M1288.0 1534.0 L1314.0 1534.0" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
-<text x="1322.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">背面短跳</text>
+<path d="M928.0 1534.0 L954.0 1534.0" fill="none" stroke="#00838f" stroke-width="2.2" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="960.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">L6</text>
+<path d="M998.0 1534.0 L1024.0 1534.0" fill="none" stroke="#2e7d4f" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1030.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">编码器</text>
+<path d="M1118.0 1534.0 L1144.0 1534.0" fill="none" stroke="#7b1fa2" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1150.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">OLED</text>
+<path d="M1238.0 1534.0 L1264.0 1534.0" fill="none" stroke="#0f766e" stroke-width="2.0" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1270.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">电容</text>
+<path d="M1358.0 1534.0 L1384.0 1534.0" fill="none" stroke="#0f766e" stroke-width="1.5" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 3"/>
+<text x="1392.0" y="1538.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">背面短跳</text>
 <text x="64.0" y="1622.0" font-size="12.5" fill="#16222f" text-anchor="start" font-weight="700">接线表：起点 → 终点（两端各焊一次）</text>
 <rect x="64.0" y="1634.0" width="1950.0" height="26.0" rx="5" fill="#16222f" fill-opacity="1" stroke="none" stroke-width="1.4"/>
 <text x="72.0" y="1652.0" font-size="9.8" fill="#ffffff" text-anchor="middle" font-weight="700">#</text>
@@ -1271,40 +1340,105 @@
 <text x="314.0" y="3836.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(21,52)</text>
 <text x="464.0" y="3836.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(31,52)</text>
 <text x="614.0" y="3836.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">跨 +5V 绝缘线　[跨线]</text>
+<rect x="64.0" y="3844.0" width="1950.0" height="26.0" rx="0" fill="#f7f9fc" fill-opacity="1" stroke="none" stroke-width="1.4"/>
 <path d="M64.0 3870.0 L2014.0 3870.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="90.0" y="3862.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">+</text>
-<text x="104.0" y="3862.0" font-size="9.2" fill="#0f766e" text-anchor="start" font-weight="700">10nF A</text>
-<text x="314.0" y="3862.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(2,11)</text>
-<text x="464.0" y="3862.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(2,13)</text>
-<text x="614.0" y="3862.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">A → 地，编码器下方</text>
+<text x="90.0" y="3862.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">85</text>
+<text x="104.0" y="3862.0" font-size="9.2" fill="#00838f" text-anchor="start" font-weight="700">L6 SSR 信号</text>
+<text x="314.0" y="3862.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(4,54)</text>
+<text x="464.0" y="3862.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(18,25)</text>
+<text x="614.0" y="3862.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">D10　[曲线]</text>
 <path d="M64.0 3896.0 L2014.0 3896.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="90.0" y="3888.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">+</text>
-<text x="104.0" y="3888.0" font-size="9.2" fill="#0f766e" text-anchor="start" font-weight="700">10nF B</text>
-<text x="314.0" y="3888.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(3,11)</text>
-<text x="464.0" y="3888.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(3,13)</text>
-<text x="614.0" y="3888.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">B → 地，编码器下方</text>
-<rect x="64.0" y="1634.0" width="1950.0" height="2262.0" rx="5" fill="none" fill-opacity="1" stroke="#dbe3ec" stroke-width="1.0"/>
-<text x="64.0" y="3940.0" font-size="12" fill="#16222f" text-anchor="start" font-weight="700">焊接顺序</text>
-<text x="64.0" y="3964.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">1. 插座：Pro Mini 2×12P + 1×4P、EC11 5P、OLED 4P、10 个 2P 端子；对角两点定位后补齐。</text>
-<text x="64.0" y="3984.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">2. 背面母线：GND 裸铜（列 0 → 行 58 → 列 31）逐孔上锡；+5V 绝缘线（行 2 → 列 28）只在抽头剥皮。</text>
-<text x="64.0" y="4004.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">3. 阻容：10k 上拉 ×5、10k 下拉 ×5、100nF ×6（NTC 的 5 个在端子背面）、10nF ×2、470µF ×1。</text>
-<text x="64.0" y="4024.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">4. 跳线：按表逐条焊，同色同通道；先量长度再剪，架空 2–3mm，不压模块。</text>
-<text x="64.0" y="4044.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">5. 上电：先不插模块，确认 +5V 对 GND 无短路；再插 Pro Mini 看串口 5 路读数。</text>
-<text x="1080.0" y="3940.0" font-size="12" fill="#b3261e" text-anchor="start" font-weight="700">注意事项</text>
-<text x="1080.0" y="3964.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 2P 端子 5.08mm：SSR 横放（行内 2 孔），NTC 竖放（列内 2 孔，本体约占 4 列）。</text>
-<text x="1080.0" y="3981.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· Pro Mini 2×12P 排距 15.24mm（6 孔）：左排列 12、右排列 18，不要按 7 孔画。</text>
-<text x="1080.0" y="3998.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 图①是俯视走线图：跳线从元件面穿入、背面焊接；图②只画背面母线与背面元件。</text>
-<text x="1080.0" y="4015.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 电解电容长脚 +5V、短脚（外壳条纹）GND；陶瓷电容无极性。</text>
-<text x="1080.0" y="4032.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 跳线只在两端上锡；跨越处拱起，不与途经孔位相连。</text>
-<text x="1080.0" y="4049.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 10nF ×2 放在编码器下方独立孔位：(2,11)-(2,13)、(3,11)-(3,13)，A/B 对地。</text>
-<text x="1080.0" y="4066.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 编码器用 5P：A/B/C/SW/SW2，SW2 接 GND；4P 模块自带地时悬空第 5 脚。</text>
-<text x="1080.0" y="4083.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· NTC 的 100nF 焊在背面 23 列 (23,b)–(23,b+2)，再用两根背面短线接到 (21,b)/(21,b+2)。</text>
-<text x="1080.0" y="4100.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· NTC (21,b) 是最多 4 根引线的节点：端子信号脚、100nF 短线、信号跳线、到 10k 左端的跳线。</text>
-<text x="1080.0" y="4117.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· NTC 地线先下到 b+3 再向右，跨 +5V 绝缘线处不剥皮、不上锡。</text>
-<text x="1080.0" y="4134.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· Pro Mini 短边 A4–A7 排与两侧排针错开 1.27mm，不能落在同一 2.54mm 网格：</text>
-<text x="1080.0" y="4151.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">·   用 4 根短线引到板上 1×4P 排针 (13..16,27)，A5/A4/A7/A6 依次对应。</text>
-<text x="1080.0" y="4168.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· OLED 用 4P 排线外接，模块装面板；板上排针在 (7..10,55)。</text>
-<text x="1080.0" y="4185.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 强电不上本板：SSR 输出与 220V 全部走板外。</text>
-<text x="1080.0" y="4202.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· VCC / OLED / AREF 的 100nF 按 BOM 就近焊在模块背面；AREF 不在本板排针上。</text>
-<text x="64.0" y="4262.0" font-size="9.0" fill="#8b98a6" text-anchor="start" font-weight="400">由 docs/wiring/perfboard.py 生成。孔位以实物丝印和卡尺为准。</text>
+<text x="90.0" y="3888.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">86</text>
+<text x="104.0" y="3888.0" font-size="9.2" fill="#a85b1a" text-anchor="start" font-weight="700">L6 下拉到信号</text>
+<text x="314.0" y="3888.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(5,54)</text>
+<text x="464.0" y="3888.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(4,54)</text>
+<text x="614.0" y="3888.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">10k 上端</text>
+<rect x="64.0" y="3896.0" width="1950.0" height="26.0" rx="0" fill="#f7f9fc" fill-opacity="1" stroke="none" stroke-width="1.4"/>
+<path d="M64.0 3922.0 L2014.0 3922.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="3914.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">87</text>
+<text x="104.0" y="3914.0" font-size="9.2" fill="#2b2b2b" text-anchor="start" font-weight="700">L6 下拉到地</text>
+<text x="314.0" y="3914.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(5,57)</text>
+<text x="464.0" y="3914.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(0,57)</text>
+<text x="614.0" y="3914.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">10k 下端</text>
+<path d="M64.0 3948.0 L2014.0 3948.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="3940.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">88</text>
+<text x="104.0" y="3940.0" font-size="9.2" fill="#2b2b2b" text-anchor="start" font-weight="700">L6 SSR 地</text>
+<text x="314.0" y="3940.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(2,54)</text>
+<text x="464.0" y="3940.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(0,54)</text>
+<text x="614.0" y="3940.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400"></text>
+<rect x="64.0" y="3948.0" width="1950.0" height="26.0" rx="0" fill="#f7f9fc" fill-opacity="1" stroke="none" stroke-width="1.4"/>
+<path d="M64.0 3974.0 L2014.0 3974.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="3966.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">89</text>
+<text x="104.0" y="3966.0" font-size="9.2" fill="#00838f" text-anchor="start" font-weight="700">L6 NTC 信号</text>
+<text x="314.0" y="3966.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(21,54)</text>
+<text x="464.0" y="3966.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(15,27)</text>
+<text x="614.0" y="3966.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">A7　[曲线]</text>
+<path d="M64.0 4000.0 L2014.0 4000.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="3992.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">90</text>
+<text x="104.0" y="3992.0" font-size="9.2" fill="#0f766e" text-anchor="start" font-weight="700">L6 100nF 上端</text>
+<text x="314.0" y="3992.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(21,54)</text>
+<text x="464.0" y="3992.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(23,54)</text>
+<text x="614.0" y="3992.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">背面短跳，跨过端子　[背面]</text>
+<rect x="64.0" y="4000.0" width="1950.0" height="26.0" rx="0" fill="#f7f9fc" fill-opacity="1" stroke="none" stroke-width="1.4"/>
+<path d="M64.0 4026.0 L2014.0 4026.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="4018.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">91</text>
+<text x="104.0" y="4018.0" font-size="9.2" fill="#2b2b2b" text-anchor="start" font-weight="700">L6 100nF 下端</text>
+<text x="314.0" y="4018.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(21,56)</text>
+<text x="464.0" y="4018.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(23,56)</text>
+<text x="614.0" y="4018.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">背面短跳，跨过端子　[背面]</text>
+<path d="M64.0 4052.0 L2014.0 4052.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="4044.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">92</text>
+<text x="104.0" y="4044.0" font-size="9.2" fill="#0f766e" text-anchor="start" font-weight="700">L6 节点到上拉</text>
+<text x="314.0" y="4044.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(21,54)</text>
+<text x="464.0" y="4044.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(24,53)</text>
+<text x="614.0" y="4044.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">信号节点 → 10k 左端</text>
+<rect x="64.0" y="4052.0" width="1950.0" height="26.0" rx="0" fill="#f7f9fc" fill-opacity="1" stroke="none" stroke-width="1.4"/>
+<path d="M64.0 4078.0 L2014.0 4078.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="4070.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">93</text>
+<text x="104.0" y="4070.0" font-size="9.2" fill="#d32f2f" text-anchor="start" font-weight="700">L6 NTC 上拉</text>
+<text x="314.0" y="4070.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(27,53)</text>
+<text x="464.0" y="4070.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(28,53)</text>
+<text x="614.0" y="4070.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">10k → +5V</text>
+<path d="M64.0 4104.0 L2014.0 4104.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="4096.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">94</text>
+<text x="104.0" y="4096.0" font-size="9.2" fill="#2b2b2b" text-anchor="start" font-weight="700">L6 NTC 地</text>
+<text x="314.0" y="4096.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(21,56)</text>
+<text x="464.0" y="4096.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(31,56)</text>
+<text x="614.0" y="4096.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">跨 +5V 绝缘线　[跨线]</text>
+<path d="M64.0 4130.0 L2014.0 4130.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="4122.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">+</text>
+<text x="104.0" y="4122.0" font-size="9.2" fill="#0f766e" text-anchor="start" font-weight="700">10nF A</text>
+<text x="314.0" y="4122.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(2,11)</text>
+<text x="464.0" y="4122.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(2,13)</text>
+<text x="614.0" y="4122.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">A → 地，编码器下方</text>
+<path d="M64.0 4156.0 L2014.0 4156.0" fill="none" stroke="#dbe3ec" stroke-width="0.8" stroke-opacity="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90.0" y="4148.0" font-size="8.8" fill="#8b98a6" text-anchor="middle" font-weight="600">+</text>
+<text x="104.0" y="4148.0" font-size="9.2" fill="#0f766e" text-anchor="start" font-weight="700">10nF B</text>
+<text x="314.0" y="4148.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(3,11)</text>
+<text x="464.0" y="4148.0" font-size="9.2" fill="#16222f" text-anchor="start" font-weight="400">(3,13)</text>
+<text x="614.0" y="4148.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">B → 地，编码器下方</text>
+<rect x="64.0" y="1634.0" width="1950.0" height="2522.0" rx="5" fill="none" fill-opacity="1" stroke="#dbe3ec" stroke-width="1.0"/>
+<text x="64.0" y="4200.0" font-size="12" fill="#16222f" text-anchor="start" font-weight="700">焊接顺序</text>
+<text x="64.0" y="4224.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">1. 插座：Pro Mini 2×12P + 1×4P、EC11 5P、OLED 4P、10 个 2P 端子；对角两点定位后补齐。</text>
+<text x="64.0" y="4244.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">2. 背面母线：GND 裸铜（列 0 → 行 58 → 列 31）逐孔上锡；+5V 绝缘线（行 2 → 列 28）只在抽头剥皮。</text>
+<text x="64.0" y="4264.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">3. 阻容：10k 上拉 ×6、10k 下拉 ×6、100nF ×7（NTC 的 6 个在端子背面）、10nF ×2、470µF ×1。</text>
+<text x="64.0" y="4284.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">4. 跳线：按表逐条焊，同色同通道；先量长度再剪，架空 2–3mm，不压模块。</text>
+<text x="64.0" y="4304.0" font-size="9.6" fill="#5b6b7c" text-anchor="start" font-weight="400">5. 上电：先不插模块，确认 +5V 对 GND 无短路；再插 Pro Mini 看串口 6 路读数。</text>
+<text x="1080.0" y="4200.0" font-size="12" fill="#b3261e" text-anchor="start" font-weight="700">注意事项</text>
+<text x="1080.0" y="4224.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 2P 端子 5.08mm：SSR 横放（行内 2 孔），NTC 竖放（列内 2 孔，本体约占 4 列）。</text>
+<text x="1080.0" y="4241.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· Pro Mini 2×12P 排距 15.24mm（6 孔）：左排列 12、右排列 18，不要按 7 孔画。</text>
+<text x="1080.0" y="4258.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 图①是俯视走线图：跳线从元件面穿入、背面焊接；图②只画背面母线与背面元件。</text>
+<text x="1080.0" y="4275.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 电解电容长脚 +5V、短脚（外壳条纹）GND；陶瓷电容无极性。</text>
+<text x="1080.0" y="4292.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 跳线只在两端上锡；跨越处拱起，不与途经孔位相连。</text>
+<text x="1080.0" y="4309.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 10nF ×2 放在编码器下方独立孔位：(2,11)-(2,13)、(3,11)-(3,13)，A/B 对地。</text>
+<text x="1080.0" y="4326.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 编码器用 5P：A/B/C/SW/SW2，SW2 接 GND；4P 模块自带地时悬空第 5 脚。</text>
+<text x="1080.0" y="4343.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· NTC 的 100nF 焊在背面 23 列 (23,b)–(23,b+2)，再用两根背面短线接到 (21,b)/(21,b+2)。</text>
+<text x="1080.0" y="4360.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· NTC (21,b) 是最多 4 根引线的节点：端子信号脚、100nF 短线、信号跳线、到 10k 左端的跳线。</text>
+<text x="1080.0" y="4377.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· NTC 地线先下到 b+3 再向右，跨 +5V 绝缘线处不剥皮、不上锡。</text>
+<text x="1080.0" y="4394.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· Pro Mini 短边 A4–A7 排与两侧排针错开 1.27mm，不能落在同一 2.54mm 网格：</text>
+<text x="1080.0" y="4411.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">·   用 4 根短线引到板上 1×4P 排针 (13..16,27)，A5/A4/A7/A6 依次对应。</text>
+<text x="1080.0" y="4428.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· OLED 用 4P 排线外接，模块装面板；板上排针在 (7..10,55)。</text>
+<text x="1080.0" y="4445.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· 强电不上本板：SSR 输出与 220V 全部走板外。</text>
+<text x="1080.0" y="4462.0" font-size="8.8" fill="#5b6b7c" text-anchor="start" font-weight="400">· VCC / OLED / AREF 的 100nF 按 BOM 就近焊在模块背面；AREF 不在本板排针上。</text>
+<text x="64.0" y="4522.0" font-size="9.0" fill="#8b98a6" text-anchor="start" font-weight="400">由 docs/wiring/perfboard.py 生成。孔位以实物丝印和卡尺为准。</text>
 </svg>

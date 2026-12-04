@@ -2,9 +2,9 @@
  * OLED 界面绘制（固件与离线预览共用）。
  *
  * 布局（128x64）：
- *   0–21   顶部：SET 大号设定值 + 回差 + 加热路数
- *   22     分隔线
- *   23–63  五路温度 / 状态
+ *   0–23   顶部：SET 大号设定值 + 回差 + 加热路数
+ *   24     分隔线
+ *   24–63  六路温度 / 状态，2 列 × 3 行大字号网格
  *
  * 坐标与字体度量按 U8g2 实测值固定，docs/oled 的截图由同一份代码渲染。
  */
@@ -28,7 +28,7 @@ static inline char *dtostrf(double val, signed char width, unsigned char prec, c
 }
 #endif
 
-#define UI_CHANNELS 5
+#define UI_CHANNELS 6
 
 enum UiMode : uint8_t { UI_RUN = 0, UI_SET_TEMP = 1, UI_SET_HYST = 2 };
 
@@ -47,9 +47,9 @@ struct UiFrameState {
 };
 
 /*
- * 顶部（0–21）：
+ * 顶部（0–23）：
  *   左侧：SET 小标签 + 大号设定值
- *   右侧：HY 一行、HEAT 一行，数值右对齐
+ *   右侧：HY 一行、HEAT 一行，标签与数值同为 6x10，右对齐
  */
 static inline void uiDrawHeader(U8G2 &g, const UiFrameState &st) {
   char setBuf[12];
@@ -70,85 +70,92 @@ static inline void uiDrawHeader(U8G2 &g, const UiFrameState &st) {
   g.setFont(u8g2_font_5x7_tf);
   g.drawStr(2, 6, "SET");
 
-  /* 大号数字宽度随正负号变化，单位 C 紧跟在数字后面，避免负温度重叠。 */
-  g.setFont(u8g2_font_7x14B_tn);
+  /* 与通道温度同号的 8x13 粗体，单位 C 紧跟在数字后面。 */
+  g.setFont(u8g2_font_8x13B_tn);
   const int setW  = g.getStrWidth(setBuf);
-  const int setCX = setW + 3;
-  const int setBoxW = setCX + 7;
+  const int setCX = setW + 2;
+  const int setBoxW = setCX + 6;
 
   if (editSet) {
-    g.drawRBox(0, 7, setBoxW, 14, 2);
+    g.drawRBox(0, 8, setBoxW, 15, 2);
     g.setDrawColor(0);
   }
-  g.drawStr(0, 20, setBuf);
-  g.setFont(u8g2_font_5x7_tf);
-  g.drawStr(setCX, 20, "C");
+  g.drawStr(0, 21, setBuf);
+  g.setFont(u8g2_font_6x10_tf);
+  g.drawStr(setCX, 21, "C");
   if (editSet) g.setDrawColor(1);
 
-  /* 右：HY / HEAT 两行，标签紧贴右对齐的数值 */
+  /* 右：HY / HEAT 两行，标签和数值都用 6x10，避免上一版 5x7 标签过小。 */
   g.setFont(u8g2_font_6x10_tf);
   const int hyW = g.getStrWidth(hyBuf);
-  g.setFont(u8g2_font_5x7_tf);
   const int hyLabelW = g.getStrWidth("HY");
   const int hyLabelX = 127 - hyW - hyLabelW - 4;
-  const int hyBoxX   = hyLabelX - 4;
-  const int hyBoxW   = 128 - hyBoxX;
 
   if (editHy) {
-    /* 只高亮 HY 这一项，不要铺满整个右上角。 */
-    g.drawRBox(hyBoxX, 0, hyBoxW, 11, 2);
+    /* 只高亮 HY 这一项，不铺满整个右上角。 */
+    g.drawRBox(hyLabelX - 3, 0, 128 - (hyLabelX - 3), 12, 2);
     g.setDrawColor(0);
   }
-  g.setFont(u8g2_font_6x10_tf);
-  g.drawStr(127 - hyW, 8, hyBuf);
-  g.setFont(u8g2_font_5x7_tf);
-  g.drawStr(hyLabelX, 8, "HY");
+  g.drawStr(127 - hyW, 9, hyBuf);
+  g.drawStr(hyLabelX, 9, "HY");
   if (editHy) g.setDrawColor(1);
 
   const int heatW = g.getStrWidth(heatBuf);
-  g.drawStr(127 - heatW, 19, heatBuf);
-  g.drawStr(127 - heatW - g.getStrWidth("HEAT") - 4, 19, "HEAT");
+  const int heatLabelW = g.getStrWidth("HEAT");
+  g.drawStr(127 - heatW, 21, heatBuf);
+  g.drawStr(127 - heatW - heatLabelW - 4, 21, "HEAT");
 }
 
-/* 单通道：反色通道号 + 温度 + 状态胶囊。 */
-static inline void uiDrawChannel(U8G2 &g, uint8_t i, int base,
+/*
+ * 单通道：左侧反色通道号 + 8x13 粗体温度 + 右下状态方块。
+ * 实心方块 = 正在加热；空心方块 = 已到温 / 待机。
+ * 通道温度不再带 C（顶部 SET 已标明单位），把宽度留给负温度。
+ */
+static inline void uiDrawChannel(U8G2 &g, uint8_t i, int cellX, int base,
                                  const UiChannelState &ch) {
   char buf[16];
   char num[2] = {(char)('1' + i), '\0'};
 
+  /* 通道号小徽标，与右侧大号温度留出 2px 空隙。 */
   g.setFont(u8g2_font_5x7_tf);
-  g.drawRBox(0, base - 6, 8, 7, 1);
+  g.drawRBox(cellX, base - 6, 8, 7, 1);
   g.setDrawColor(0);
-  g.drawStr(2, base, num);
+  g.drawStr(cellX + 2, base, num);
   g.setDrawColor(1);
 
-  g.setFont(u8g2_font_5x7_tf);
-
   if (!ch.valid) {
-    g.drawStr(11, base, "ERR");
+    /* 故障通道不画状态方块，直接用 ERR + OFF。 */
+    g.setFont(u8g2_font_6x10_tf);
+    g.drawStr(cellX + 11, base, "ERR");
     const int offW = g.getStrWidth("OFF");
-    g.drawStr(127 - offW, base, "OFF");
+    g.drawStr(cellX + 58 - offW, base, "OFF");
     return;
   }
 
+  g.setFont(u8g2_font_8x13B_tn);
   dtostrf(ch.temp, 4, 1, buf);
   const int tempW = g.getStrWidth(buf);
-  g.drawStr(11, base, buf);
-  g.drawStr(12 + tempW, base, "C");
+  g.drawStr(cellX + 11, base, buf);
 
-  /* 状态文字统一右对齐，HEAT 前加一个实心指示块。 */
-  const char *state = ch.on ? "HEAT" : "IDLE";
-  const int stateW = g.getStrWidth(state);
-  const int stateX = 127 - stateW;
-  if (ch.on) g.drawBox(stateX - 6, base - 5, 3, 5);
-  g.drawStr(stateX, base, state);
+  /* 状态点紧跟温度最后一位，避免落在两列之间被误认为通道标记。 */
+  const int stateX = cellX + 11 + tempW + 4;
+  const int stateY = base - 8;
+  if (ch.on) {
+    g.drawBox(stateX, stateY, 5, 5);
+  } else {
+    g.drawFrame(stateX, stateY, 5, 5);
+  }
 }
 
 static inline void uiDrawFrame(U8G2 &g, const UiFrameState &st) {
   uiDrawHeader(g, st);
-  g.drawHLine(0, 22, 128);
+  g.drawHLine(0, 24, 128);
   for (uint8_t i = 0; i < UI_CHANNELS; i++) {
-    uiDrawChannel(g, i, 30 + i * 8, st.ch[i]);
+    /* 行优先：1 2 / 3 4 / 5 6，每行 13px。 */
+    const int row = i / 2;
+    const int col = i % 2;
+    const int cellX = (col == 0) ? 0 : 64;
+    uiDrawChannel(g, i, cellX, 36 + row * 13, st.ch[i]);
   }
 }
 

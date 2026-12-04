@@ -67,6 +67,7 @@ int main(void) {
   run.ch[2] = ch(32.4f, true, false);
   run.ch[3] = ch(31.8f, true, false);
   run.ch[4] = ch(32.1f, true, false);
+  run.ch[5] = ch(32.0f, true, false);
   render("frame-run-heat.pbm", run);
 
   UiFrameState idle = run;
@@ -76,6 +77,7 @@ int main(void) {
   idle.ch[2] = ch(32.4f, true, false);
   idle.ch[3] = ch(31.8f, true, false);
   idle.ch[4] = ch(32.1f, true, false);
+  idle.ch[5] = ch(32.0f, true, false);
   render("frame-run-idle.pbm", idle);
 
   UiFrameState setTemp = run;

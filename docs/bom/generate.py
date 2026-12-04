@@ -63,17 +63,17 @@ ROWS = [
      ["地址 0x3C；若为 SH1106 或 0x3D 需调整驱动"], GREEN, "#eaf5ee"),
     ("输入", "EC11 旋转编码器（带按键）", "1",
      ["A / B / SW + COM；公共脚接 GND"], GREEN, "#eaf5ee"),
-    ("传感", "NTC 10kΩ B3950 防水探头", "5",
+    ("传感", "NTC 10kΩ B3950 防水探头", "6",
      ["25℃ 标称 10kΩ；B 值 3950；线长按柜体选"], ORANGE, "#fdf1e5"),
-    ("传感", "金属膜电阻 10kΩ 1% 1/4W", "5",
+    ("传感", "金属膜电阻 10kΩ 1% 1/4W", "6",
      ["每路一只上拉；VCC → ADC → NTC → GND"], ORANGE, "#fdf1e5"),
-    ("去耦", "100nF 陶瓷电容（X7R 50V）", "10",
-     ["5 路 ADC + VCC / OLED / AREF / 5V 入口，另备 1 只", "靠近引脚安装，引线越短越好"], TEAL, "#e6f4f1"),
+    ("去耦", "100nF 陶瓷电容（X7R 50V）", "11",
+     ["6 路 ADC + VCC / OLED / AREF / 5V 入口，另备 1 只", "靠近引脚安装，引线越短越好"], TEAL, "#e6f4f1"),
     ("储能", "电解电容 470–1000µF / ≥16V 低 ESR", "1",
      ["5V 入口并联，吸收 SSR 通断冲击", "再并一只 100nF 陶瓷"], TEAL, "#e6f4f1"),
     ("滤波", "10nF 陶瓷电容", "2",
      ["编码器 A / B 对 GND，消抖抗扰", "线长或误触发时再加"], TEAL, "#e6f4f1"),
-    ("执行", "固态继电器 SSR（DC 控 AC）", "5",
+    ("执行", "固态继电器 SSR（DC 控 AC）", "6",
      ["输入 3–32V DC；输出 24–380V AC", "按加热器电流 ≥2 倍选型，并配散热片"], RED, "#fdecea"),
     ("电源", "5V/1A 稳压电源适配器", "1",
      ["独立 5V 直供 VCC；或 7–12V 接 RAW"], PURPLE, "#f0edf8"),
@@ -94,8 +94,8 @@ ROWS = [
 ]
 
 CARD = [
-    ("5", "路独立测温", BLUE),
-    ("5", "路 SSR 加热", RED),
+    ("6", "路独立测温", BLUE),
+    ("6", "路 SSR 加热", RED),
     ("5V", "主控 / 逻辑电平", PURPLE),
     ("0x3C", "OLED I2C 地址", GREEN),
 ]
@@ -122,7 +122,7 @@ def build():
     b.append('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
              'viewBox="0 0 %d %d" font-family="%s">'
              % (W, H, W, H, FONT))
-    b.append("<title>五路温控系统物料清单</title>")
+    b.append("<title>六路温控系统物料清单</title>")
     b.append('<defs><linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">'
              '<stop offset="0" stop-color="#1f6feb"/>'
              '<stop offset="0.55" stop-color="#2e7d4f"/>'
@@ -132,9 +132,9 @@ def build():
 
     # 页眉
     b.append(text(64, 62, "BILL OF MATERIALS · TEMP_CONTROL", 12, FAINT, weight=700, spacing=1.6))
-    b.append(text(64, 116, "五路温控系统 · 物料清单", 38, INK, weight=700))
+    b.append(text(64, 116, "六路温控系统 · 物料清单", 38, INK, weight=700))
     b.append(text(64, 151,
-                  "Arduino Pro Mini 5V/16MHz · 5 路 NTC 测温 · 5 路 SSR 加热 · OLED + 旋转编码器 · 含去耦电容",
+                  "Arduino Pro Mini 5V/16MHz · 6 路 NTC 测温 · 6 路 SSR 加热 · OLED + 旋转编码器 · 含去耦电容",
                   15, SUB))
     b.append(text(64, 176, "可用于爬柜、孵化箱、恒温箱等需要多点独立控温的场景", 13, SUB))
 
@@ -154,7 +154,7 @@ def build():
 
     # 表头
     b.append(text(64, 372, "核心物料清单", 19, INK, weight=700))
-    b.append(text(228, 371, f"共 {len(ROWS)} 项 · 数量按 5 路配置", 12, FAINT))
+    b.append(text(228, 371, f"共 {len(ROWS)} 项 · 数量按 6 路配置", 12, FAINT))
 
     table_x, table_w = 64, 1272
     b.append(rect(table_x, header_y, table_w, header_h, fill=INK, rx=8))
@@ -208,7 +208,7 @@ def build():
 
     # 页脚
     b.append(line(64, footer_line_y, 1336, footer_line_y, LINE, 1.2))
-    b.append(text(64, footer_text_y, "temp_control · 五路温控系统", 12, FAINT, weight=600))
+    b.append(text(64, footer_text_y, "temp_control · 六路温控系统", 12, FAINT, weight=600))
     b.append(text(1336, footer_text_y, "BOM v1.1 · 2026-11", 12, FAINT, "end"))
     b.append("</svg>")
 

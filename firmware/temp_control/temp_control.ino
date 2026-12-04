@@ -1,8 +1,8 @@
 /*
-五路温控系统 - 主控代码（上拉电阻接法 + 旋转编码器 + OLED，可用于爬柜等场景）
+六路温控系统 - 主控代码（上拉电阻接法 + 旋转编码器 + OLED，可用于爬柜等场景）
 
 功能概述：
-  通过 5 路 NTC 热敏电阻采集各通道温度，经 ADC 多次采样、滑动平均滤波后，
+  通过 6 路 NTC 热敏电阻采集各通道温度，经 ADC 多次采样、滑动平均滤波后，
   与设定温度比较，采用带回差的开关控制驱动 SSR 加热。
   旋转编码器可在线调节「设定温度」与「回差」，OLED 实时显示各通道温度与加热状态，
   无操作时自动息屏，任意按键或旋转即唤醒。
@@ -17,8 +17,10 @@
   NTC 阻值公式：R_NTC = R_上拉 × ADC / (1023 - ADC)
 
 引脚分配（Arduino Pro Mini 5V/16MHz）：
-  NTC   ：通道1 A0 / 通道2 A1 / 通道3 A2 / 通道4 A3 / 通道5 A6（A6 仅作模拟输入）
-  SSR   ：通道1 D5 / 通道2 D6 / 通道3 D7 / 通道4 D8 / 通道5 D9（高电平导通）
+  NTC   ：通道1 A0 / 通道2 A1 / 通道3 A2 / 通道4 A3 / 通道5 A6 / 通道6 A7
+          （A6、A7 仅作模拟输入）
+  SSR   ：通道1 D5 / 通道2 D6 / 通道3 D7 / 通道4 D8 / 通道5 D9 / 通道6 D10
+          （高电平导通）
   编码器：A 相 D2 / B 相 D3 / 按键 D4（按键另一端接 GND，使用内部上拉）
   OLED  ：I2C，SDA = A4 / SCL = A5，地址 0x3C
 
@@ -43,7 +45,7 @@
 
 // ====================== 基础参数 ======================
 
-#define LAYER_COUNT     5     // 温控通道数
+#define LAYER_COUNT     6     // 温控通道数
 #if UI_CHANNELS != LAYER_COUNT
 #error "UI_CHANNELS must match LAYER_COUNT"
 #endif
@@ -71,7 +73,7 @@
 // 悬空检测：临时打开引脚内部上拉再读一次 ADC。真实分压只会被抬高到 600 左右，
 // 而悬空引脚会被直接拉到 VCC。高于阈值即判定“该引脚没接外部电路”。
 // 注意：A6 / A7 只能做模拟输入、没有内部上拉，无法这样检测；
-// 通道 5 的断路/悬空只能靠 R_NTC_MAX 与硬件 10k 上拉识别（上拉必须装齐）。
+// 通道 5 / 6 的断路/悬空只能靠 R_NTC_MAX 与硬件 10k 上拉识别（上拉必须装齐）。
 #define FLOAT_TEST_ADC        900
 #define FLOAT_TEST_SETTLE_MS   20
 
@@ -90,11 +92,11 @@
 
 // ====================== 引脚定义 ======================
 
-// NTC 模拟输入：通道1→A0，通道2→A1，通道3→A2，通道4→A3，通道5→A6
-const uint8_t NTC_PINS[LAYER_COUNT] = {A0, A1, A2, A3, A6};
+// NTC 模拟输入：通道1→A0，通道2→A1，通道3→A2，通道4→A3，通道5→A6，通道6→A7
+const uint8_t NTC_PINS[LAYER_COUNT] = {A0, A1, A2, A3, A6, A7};
 
-// SSR 控制：通道1→D5，通道2→D6，通道3→D7，通道4→D8，通道5→D9（高电平导通）
-const uint8_t SSR_PINS[LAYER_COUNT] = {5, 6, 7, 8, 9};
+// SSR 控制：通道1→D5 … 通道5→D9，通道6→D10（高电平导通）
+const uint8_t SSR_PINS[LAYER_COUNT] = {5, 6, 7, 8, 9, 10};
 
 #define ENC_A_PIN    2   // 编码器 A 相（INT0）
 #define ENC_B_PIN    3   // 编码器 B 相（INT1）
@@ -740,7 +742,7 @@ void setup() {
   lastEditAt    = now;
   lastControlAt = now - CONTROL_INTERVAL_MS;   // 首次循环立即测温
 
-  Serial.println(F("5-channel temp controller ready"));
+  Serial.println(F("6-channel temp controller ready"));
 }
 
 // ====================== 主循环 ======================

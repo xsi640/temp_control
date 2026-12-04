@@ -13,8 +13,8 @@
   * (列, 行) 表示第几列第几个孔。
 
 布局思路：
-  * Pro Mini 居中，左侧 D5-D9 对着左边 5 个 SSR 块；
-  * 右侧 A0-A3 对着右边 5 个 NTC 块，信号线都很短；
+  * Pro Mini 居中，左侧 D5-D10 对着左边 6 个 SSR 块；
+  * 右侧 A0-A3 / A6 / A7 对着右边 6 个 NTC 块，信号线都很短；
   * 编码器放左上，OLED 放右下，电源入口在左上角。
 
 布线：
@@ -57,7 +57,7 @@ P5V = "#d32f2f"
 GND = "#2b2b2b"
 ENC = "#2e7d4f"
 OLED = "#7b1fa2"
-CH = ["#c2185b", "#ef6c00", "#2e7d32", "#1565c0", "#6a1b9a"]
+CH = ["#c2185b", "#ef6c00", "#2e7d32", "#1565c0", "#6a1b9a", "#00838f"]
 
 
 def esc(s):
@@ -116,7 +116,7 @@ LP = {n: lpin(i) for i, n in enumerate(LEFT_PINS)}
 RP = {n: rpin(i) for i, n in enumerate(RIGHT_PINS)}
 AH = {n: (13 + i, 27) for i, n in enumerate(AHDR)}
 
-BASE = [29, 34, 39, 44, 49]
+BASE = [29, 34, 39, 44, 49, 54]
 
 CHN = [
     dict(n=1, base=BASE[0], adc=RP["A0"], drv=LP["D5"]),
@@ -124,6 +124,7 @@ CHN = [
     dict(n=3, base=BASE[2], adc=RP["A2"], drv=LP["D7"]),
     dict(n=4, base=BASE[3], adc=RP["A3"], drv=LP["D8"]),
     dict(n=5, base=BASE[4], adc=AH["A6"], drv=LP["D9"]),
+    dict(n=6, base=BASE[5], adc=AH["A7"], drv=RP["D10"]),
 ]
 
 #
@@ -205,7 +206,7 @@ def build_wires():
         W.append(("L%d 下拉到地" % n, GND, 1.6, t["pd_bot"], (0, b + 3), "o", "10k 下端"))
         W.append(("L%d SSR 地" % n, GND, 2.0, t["ssr_gnd"], (0, b), "o", ""))
         W.append(("L%d NTC 信号" % n, CH[n - 1], 2.0, t["ntc_sig"], ch["adc"], "c",
-                  "A%d" % (n - 1) if n < 5 else "A6"))
+                  "A%d" % (n - 1) if n < 5 else "A%d" % (n + 1)))
         W.append(("L%d 100nF 上端" % n, CAP_LINE, 1.4, t["ntc_sig"], t["cap_top"], "b",
                   "背面短跳，跨过端子"))
         W.append(("L%d 100nF 下端" % n, GND, 1.4, t["ntc_gnd"], t["cap_bot"], "b",
@@ -213,8 +214,12 @@ def build_wires():
         W.append(("L%d 节点到上拉" % n, CAP_LINE, 1.6, t["ntc_sig"], t["pu_node"], "o",
                   "信号节点 → 10k 左端"))
         W.append(("L%d NTC 上拉" % n, P5V, 1.8, t["pu_hot"], (28, b - 1), "o", "10k → +5V"))
-        W.append(("L%d NTC 地引出" % n, GND, 1.6, t["ntc_gnd"], (21, b + 3), "o", "绕到端子下方"))
-        W.append(("L%d NTC 地" % n, GND, 2.0, (21, b + 3), (31, b + 3), "h", "跨 +5V 绝缘线"))
+        if n == CHN[-1]["n"]:
+            # 最后一组下方就是板边，直接在本行接到 GND 母线，避开 OLED 的 +5V 走线
+            W.append(("L%d NTC 地" % n, GND, 2.0, t["ntc_gnd"], (31, b + 2), "h", "跨 +5V 绝缘线"))
+        else:
+            W.append(("L%d NTC 地引出" % n, GND, 1.6, t["ntc_gnd"], (21, b + 3), "o", "绕到端子下方"))
+            W.append(("L%d NTC 地" % n, GND, 2.0, (21, b + 3), (31, b + 3), "h", "跨 +5V 绝缘线"))
     return W
 
 
@@ -664,12 +669,12 @@ def build():
     b = []
     b.append('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
              'viewBox="0 0 %d %d" font-family="%s">' % (W, H, W, H, FONT))
-    b.append("<title>五路温控系统 · 洞洞板焊接图</title>")
+    b.append("<title>六路温控系统 · 洞洞板焊接图</title>")
     b.append(rect(0, 0, W, H, fill="#ffffff"))
-    b.append(text(64, 58, "五路温控系统 · 洞洞板焊接图", 27, INK, "start", 700))
+    b.append(text(64, 58, "六路温控系统 · 洞洞板焊接图", 27, INK, "start", 700))
     b.append(text(64, 86,
                   "Arduino Pro Mini（5V/16MHz）· 10cm×15cm 洞洞板（39×59 孔，2.54mm）· "
-                  "5 路 NTC + 5 路 SSR · OLED + EC11", 12, SUB))
+                  "6 路 NTC + 6 路 SSR · OLED + EC11", 12, SUB))
     b.append(text(64, 108,
                   "孔位写作 (列, 行)：列 0–38 自左向右，行 0–58 自上而下。"
                   "细线是绝缘跳线（架空、可跨越焊盘），粗线是背面裸铜母线。", 10.6, SUB))
@@ -715,7 +720,7 @@ def build():
         b.append(line(lx, ly - 4, lx + 26, ly - 4, stroke=color, sw=sw))
         b.append(text(lx + 34, ly, label, 9.6, SUB))
         lx += 230
-    for i in range(5):
+    for i in range(len(CHN)):
         b.append(line(lx, ly - 4, lx + 26, ly - 4, stroke=CH[i], sw=2.2))
         b.append(text(lx + 32, ly, "L%d" % (i + 1), 9.6, SUB))
         lx += 70
@@ -768,9 +773,9 @@ def build():
     steps = [
         "1. 插座：Pro Mini 2×12P + 1×4P、EC11 5P、OLED 4P、10 个 2P 端子；对角两点定位后补齐。",
         "2. 背面母线：GND 裸铜（列 0 → 行 58 → 列 31）逐孔上锡；+5V 绝缘线（行 2 → 列 28）只在抽头剥皮。",
-        "3. 阻容：10k 上拉 ×5、10k 下拉 ×5、100nF ×6（NTC 的 5 个在端子背面）、10nF ×2、470µF ×1。",
+        "3. 阻容：10k 上拉 ×6、10k 下拉 ×6、100nF ×7（NTC 的 6 个在端子背面）、10nF ×2、470µF ×1。",
         "4. 跳线：按表逐条焊，同色同通道；先量长度再剪，架空 2–3mm，不压模块。",
-        "5. 上电：先不插模块，确认 +5V 对 GND 无短路；再插 Pro Mini 看串口 5 路读数。",
+        "5. 上电：先不插模块，确认 +5V 对 GND 无短路；再插 Pro Mini 看串口 6 路读数。",
     ]
     for i, s in enumerate(steps):
         b.append(text(64, ny + 24 + i * 20, s, 9.6, SUB))

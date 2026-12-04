@@ -5,7 +5,7 @@
     python3 docs/wiring/generate.py
 
 输出：
-    docs/wiring/wiring-diagram.svg     五路温控接线图（含编码器 / OLED）
+    docs/wiring/wiring-diagram.svg     六路温控接线图（含编码器 / OLED）
     docs/wiring/pro-mini-pin-map.svg   Arduino Pro Mini 引脚位置图
 """
 
@@ -127,31 +127,32 @@ ROWS = [
     (3, 620, "D7", "A2", "PD7", "PC2"),
     (4, 780, "D8", "A3", "PB0", "PC3"),
     (5, 940, "D9", "A6", "PB1", "ADC6"),
+    (6, 1100, "D10", "A7", "PB2", "ADC7"),
 ]
 
-W, H = 1640, 1650
-MX0, MX1, MY0, MY1, MC = 660, 1020, 245, 1020, 840
+W, H = 1640, 1810
+MX0, MX1, MY0, MY1, MC = 660, 1020, 245, 1180, 840
 SX0, SX1 = 400, 540
 LX0, LX1 = 200, 320
 LOOP_X = 150
 NODE, RW, VTAP = 1180, 1290, 1352
 
 # 控制面板元件位置
-ENC_X, ENC_Y, ENC_W, ENC_H = 742, 1170, 180, 100
-OL_X, OL_Y, OL_W, OL_H = 980, 1170, 190, 100
+ENC_X, ENC_Y, ENC_W, ENC_H = 742, 1330, 180, 100
+OL_X, OL_Y, OL_W, OL_H = 980, 1330, 190, 100
 
 
 def wiring_diagram():
     b = []
 
     # 标题
-    b.append(text(60, 64, "五路温控系统 · 接线图", 30, INK, weight=700))
+    b.append(text(60, 64, "六路温控系统 · 接线图", 30, INK, weight=700))
     b.append(text(60, 98,
                   "Arduino Pro Mini (ATmega328P, 5V/16MHz) · NTC 10kΩ B3950 上拉接法 · "
                   "100nF 去耦 · SSR 开关加热 · EC11 编码器 · SSD1306 OLED",
                   15, SUB))
     b.append(text(60, 120,
-                  "5 路独立控温 · 爬柜、孵化箱、恒温箱等场景通用",
+                  "6 路独立控温 · 爬柜、孵化箱、恒温箱等场景通用",
                   13, SUB))
     b.append(line(60, 140, 1580, 140, stroke="#dbe3ec", sw=1.6))
 
@@ -164,9 +165,9 @@ def wiring_diagram():
     # MCU 本体
     b.append(rect(MX0, MY0, MX1 - MX0, MY1 - MY0, fill=MCU_FILL,
                   stroke=MCU_LINE, sw=2.4, rx=12))
-    b.append(text(MC, 600, "Arduino Pro Mini", 22, INK, anchor="middle", weight=700))
-    b.append(text(MC, 626, "ATmega328P · 5V 16MHz", 12.5, SUB, anchor="middle"))
-    b.append(text(MC, 648, "10 位 ADC", 12.5, SUB, anchor="middle"))
+    b.append(text(MC, 700, "Arduino Pro Mini", 22, INK, anchor="middle", weight=700))
+    b.append(text(MC, 726, "ATmega328P · 5V 16MHz", 12.5, SUB, anchor="middle"))
+    b.append(text(MC, 748, "10 位 ADC", 12.5, SUB, anchor="middle"))
 
     # MCU 电源脚
     b.append(line(690, MY0, 690, MY0 - 30, stroke=PWR, sw=2.6))
@@ -233,7 +234,7 @@ def wiring_diagram():
         b.append(poly([(NODE, y + 90), (NODE, y + 104)], stroke=SIG, sw=2.6))
         b.append(gnd_sym(NODE, y + 104, label=False))
         b.append(text(1215, y + 68, "NTC 10kΩ", 12, NTC, weight=600))
-        # 通道 5 的 GND 标注改到左侧，给右下角的 ADC 细节框让位
+        # 通道 6 的 GND 标注改到左侧，给右下角的 ADC 细节框让位
         if layer == ROWS[-1][0]:
             b.append(text(NODE - 28, y + 118, "GND", 11, FAINT,
                           anchor="end", weight=600))
@@ -242,7 +243,7 @@ def wiring_diagram():
         b.append(text(NODE, y - 10, "通道%d 测温" % layer, 11.5, FAINT, anchor="middle"))
 
     # ---------------- 控制面板：编码器 + OLED ----------------
-    b.append(text(60, 1136, "控制与显示（弱电）", 15, UI_LINE, weight=700))
+    b.append(text(60, 1296, "控制与显示（弱电）", 15, UI_LINE, weight=700))
     notes_ui = [
         "旋转：顺时针增大 / 逆时针减小",
         "短按：设定温度 → 回差 → 运行",
@@ -251,7 +252,7 @@ def wiring_diagram():
         "编辑中 10 秒无操作自动退出",
     ]
     for i, s in enumerate(notes_ui):
-        b.append(text(60, 1164 + i * 24, "· " + s, 12, SUB))
+        b.append(text(60, 1324 + i * 24, "· " + s, 12, SUB))
 
     # 编码器
     b.append(rect(ENC_X, ENC_Y, ENC_W, ENC_H, fill=UI_FILL, stroke=UI_LINE,
@@ -309,7 +310,7 @@ def wiring_diagram():
     b.append(text(gnd_x + 14, OL_Y + OL_H + 40, "GND", 10, GND, weight=600))
 
     # ---------------- 单路 ADC 输入细节（含去耦电容） ----------------
-    DX, DY, DW, DH = 1210, 1064, 360, 234
+    DX, DY, DW, DH = 1210, 1224, 360, 234
     b.append(rect(DX, DY, DW, DH, fill=CAP_FILL, stroke=CAP, sw=1.6, rx=10))
     b.append(text(DX + 16, DY + 26, "单路 ADC 输入（每路一份）", 13.5, CAP,
                   weight=700))
@@ -345,39 +346,39 @@ def wiring_diagram():
     b.append(text(DX + 16, DY + 222, "+ 100nF 到 GND，探头端再并 100nF", 10.5, SUB))
 
     # 图例
-    b.append(line(60, 1330, 1580, 1330, stroke="#dbe3ec", sw=1.6))
+    b.append(line(60, 1490, 1580, 1490, stroke="#dbe3ec", sw=1.6))
     items = [(SIG, "信号（数字/模拟/I2C）"), (PWR, "VCC / 5V"),
              (GND, "GND"), (NTC, "NTC / 电阻"), (CAP, "电容")]
     x = 70
     for color, label in items:
-        b.append(line(x, 1362, x + 34, 1362, stroke=color, sw=4))
-        b.append(text(x + 44, 1367, label, 13, SUB))
+        b.append(line(x, 1522, x + 34, 1522, stroke=color, sw=4))
+        b.append(text(x + 44, 1527, label, 13, SUB))
         x += 240
 
-    b.append(text(60, 1412, "接线要点", 14.5, INK, weight=700))
+    b.append(text(60, 1572, "接线要点", 14.5, INK, weight=700))
     notes_a = [
-        "NTC 与 10kΩ 上拉电阻串联分压，中点接 A0 / A1 / A2 / A3 / A6",
-        "通道5 用 A6（ADC6，仅模拟输入）；A4 / A5 留给 OLED I2C",
-        "通道1→D5 … 通道5→D9 接 SSR 输入正极，SSR 输入负极接 GND",
+        "NTC 与 10kΩ 上拉电阻串联分压，中点接 A0 / A1 / A2 / A3 / A6 / A7",
+        "通道5 / 6 用 A6 / A7（仅模拟输入）；A4 / A5 留给 OLED I2C",
+        "通道1→D5 … 通道6→D10 接 SSR 输入正极，SSR 输入负极接 GND",
         "编码器 A/B/SW→D2/D3/D4；OLED SDA/SCL→A4/A5",
         "每路 ADC 节点加 100nF 到 GND；5V 入口加 470–1000µF + 100nF",
         "Pro Mini VCC / OLED VCC 各加 100nF 去耦，AREF 加 100nF",
     ]
     for i, s in enumerate(notes_a):
-        b.append(text(60, 1442 + i * 27, "· " + s, 12.5, SUB))
+        b.append(text(60, 1602 + i * 27, "· " + s, 12.5, SUB))
 
-    b.append(text(820, 1412, "安全提示", 14.5, LOAD_LINE, weight=700))
+    b.append(text(820, 1572, "安全提示", 14.5, LOAD_LINE, weight=700))
     notes_b = [
         "改线前必须断电；220V 与弱电分区走线，禁止并行缠绕",
-        "单 I/O 最大 20mA，5 路 SSR 输入电流需分别核算，超限加三极管",
-        "D5–D9 建议各加 10k 下拉，防止复位/烧录时 SSR 误导通",
+        "单 I/O 最大 20mA，6 路 SSR 输入电流需分别核算，超限加三极管",
+        "D5–D10 建议各加 10k 下拉，防止复位/烧录时 SSR 误导通",
         "Pro Mini 无 USB，需 FTDI/ISP 烧录；供电用 RAW 7–12V 或稳压 5V 接 VCC",
-        "5 路同时加热时电流较大，5V 电源与地线需留足余量",
+        "6 路同时加热时电流较大，5V 电源与地线需留足余量",
     ]
     for i, s in enumerate(notes_b):
-        b.append(text(820, 1442 + i * 27, "· " + s, 12.5, SUB))
+        b.append(text(820, 1602 + i * 27, "· " + s, 12.5, SUB))
 
-    b.append(text(60, 1608,
+    b.append(text(60, 1768,
                   "依据 Arduino Pro Mini 官方引脚定义绘制（A000005 系列）；实物丝印可能不同，接线前请核对。",
                   11.5, FAINT))
     return "".join(b)
@@ -402,6 +403,7 @@ LEFT_ANN = {
     "D7": ("通道3 SSR", "sig"),
     "D8": ("通道4 SSR", "sig"),
     "D9": ("通道5 SSR", "sig"),
+    "D10": ("通道6 SSR", "sig"),
 }
 RIGHT_ANN = {
     "RAW": ("7–12V 输入（可选）", "pwr"),
@@ -411,6 +413,7 @@ RIGHT_ANN = {
     "A2": ("通道3 NTC", "sig"),
     "A1": ("通道2 NTC", "sig"),
     "A0": ("通道1 NTC", "sig"),
+    "D10": ("通道6 SSR", "sig"),
 }
 
 PILL = {
@@ -420,14 +423,14 @@ PILL = {
 }
 
 HEADER = [("A5", "SCL → OLED", "sig"), ("A4", "SDA → OLED", "sig"),
-          ("A7", "未使用", "none"), ("A6", "通道5 NTC", "sig")]
+          ("A7", "通道6 NTC", "sig"), ("A6", "通道5 NTC", "sig")]
 
 
 def pin_map():
     b = []
     b.append(text(60, 62, "Arduino Pro Mini 引脚位置图", 28, INK, weight=700))
     b.append(text(60, 94,
-                  "ATmega328P · 俯视（元件面朝上）· 本项目使用 A0–A3、A6、D2–D9、A4/A5(I2C)、VCC、GND、RAW",
+                  "ATmega328P · 俯视（元件面朝上）· 本项目使用 A0–A3、A6/A7、D2–D10、A4/A5(I2C)、VCC、GND、RAW",
                   14, SUB))
     b.append(line(60, 118, 1220, 118, stroke="#dbe3ec", sw=1.6))
 
@@ -503,7 +506,7 @@ def pin_map():
                   "A6 / A7 只有模拟输入功能（ADC6 / ADC7），不能当数字口使用；实测接线请以实物丝印为准。",
                   12, FAINT))
     b.append(text(60, 990,
-                  "5 路 NTC 占满 A0–A3 + A6，A4 / A5 留给 OLED 的 I2C，二者不冲突。",
+                  "6 路 NTC 占满 A0–A3 + A6 + A7，A4 / A5 留给 OLED 的 I2C，二者不冲突。",
                   12, FAINT))
     return "".join(b)
 
@@ -520,5 +523,5 @@ def write(name, w, h, body, title):
 
 
 if __name__ == "__main__":
-    write("wiring-diagram.svg", W, H, wiring_diagram(), "五路温控系统接线图")
+    write("wiring-diagram.svg", W, H, wiring_diagram(), "六路温控系统接线图")
     write("pro-mini-pin-map.svg", PW, PH, pin_map(), "Arduino Pro Mini 引脚位置图")
