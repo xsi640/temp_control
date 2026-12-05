@@ -59,8 +59,8 @@ def pill(x, y, label, color, fill, w=62, h=24):
 ROWS = [
     ("主控", "Arduino Pro Mini（ATmega328P）", "1",
      ["5V / 16MHz；FQBN 使用 cpu=16MHzatmega328"], BLUE, "#e8f0fe"),
-    ("显示", "OLED 0.96\" SSD1306 128×64 I2C", "1",
-     ["地址 0x3C；若为 SH1106 或 0x3D 需调整驱动"], GREEN, "#eaf5ee"),
+    ("显示", "OLED 128×64 I2C，SSD1306 / SH1106", "1",
+     ["地址通常 0x3C；SH1106 需把 OLED_USE_SH1106 置 1"], GREEN, "#eaf5ee"),
     ("输入", "EC11 旋转编码器（带按键）", "1",
      ["A / B / SW + COM；公共脚接 GND"], GREEN, "#eaf5ee"),
     ("传感", "NTC 10kΩ B3950 防水探头", "6",

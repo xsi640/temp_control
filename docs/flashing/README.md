@@ -14,6 +14,7 @@
 | FQBN | `arduino:avr:pro:cpu=16MHzatmega328` |
 | 上传波特率 | `57600`（Pro Mini 标准引导程序） |
 | 依赖库 | `U8g2`（by oliver） |
+| OLED 驱动 | 默认 SSD1306 / `0x3C`；SH1106 把 `OLED_USE_SH1106` 置 `1`，`0x3D` 模块再改 `OLED_I2C_ADDR` |
 | 串口日志 | `9600`，8N1 |
 
 不要选成「ATmega328P (3.3V, 8 MHz)」：程序仍可能烧进去，但时钟配置错误会导致
@@ -77,6 +78,14 @@ arduino-cli compile --fqbn arduino:avr:pro:cpu=16MHzatmega328 --warnings all fir
 arduino-cli compile --fqbn arduino:avr:pro:cpu=16MHzatmega328 -u -p COM3 firmware/temp_control
 ```
 
+SH1106 模块可以在不改源码的情况下用编译参数选择：
+
+```bash
+arduino-cli compile --fqbn arduino:avr:pro:cpu=16MHzatmega328 \
+  --build-property "build.extra_flags=-DOLED_USE_SH1106=1" \
+  -u -p COM3 firmware/temp_control
+```
+
 也可以先导出二进制，再用 `upload` 单独烧录：
 
 ```bash
@@ -94,8 +103,8 @@ sudo usermod -aG dialout 你的用户名
 当前版本（U8g2 2.36.x、Arduino AVR 1.8.8）编译结果参考（数值随固件版本略有浮动）：
 
 ```text
-Sketch uses 25490 bytes (82%) of program storage space. Maximum is 30720 bytes.
-Global variables use 1186 bytes (57%) of dynamic memory, leaving 862 bytes for local variables. Maximum is 2048 bytes.
+Sketch uses 28076 bytes (91%) of program storage space. Maximum is 30720 bytes.
+Global variables use 1289 bytes (62%) of dynamic memory, leaving 759 bytes for local variables. Maximum is 2048 bytes.
 ```
 
 ## USB-TTL 接线
@@ -218,6 +227,8 @@ SET L1=28.0 L2=28.0 L3=28.0 L4=28.0 L5=28.0 L6=28.0 HY 0.8 HEAT 0 | L1 ERR | L2 
 - [ ] 开发板选的是 **5V / 16MHz**
 - [ ] FQBN 是 `arduino:avr:pro:cpu=16MHzatmega328`
 - [ ] U8g2 库已安装
+- [ ] OLED 型号与 `OLED_USE_SH1106` 匹配（SSD1306 = 0，SH1106 = 1）
+- [ ] OLED 地址与 `OLED_I2C_ADDR` 匹配（通常 0x3C，少数 0x3D）
 - [ ] `ui.h` 与 `temp_control.ino` 在同一目录
 - [ ] TX/RX 已交叉，GND 已共地
 - [ ] USB-TTL 是 5V 档

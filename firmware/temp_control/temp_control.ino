@@ -22,7 +22,7 @@
   SSR   ：通道1 D5 / 通道2 D6 / 通道3 D7 / 通道4 D8 / 通道5 D9 / 通道6 D10
           （高电平导通）
   编码器：A 相 D2 / B 相 D3 / 按键 D4（按键另一端接 GND，使用内部上拉）
-  OLED  ：I2C，SDA = A4 / SCL = A5，地址 0x3C
+  OLED  ：I2C，SDA = A4 / SCL = A5，地址通常 0x3C（SSD1306 或 SH1106，按模块选择）
 
 依赖库：U8g2（Arduino 库管理器搜索 "U8g2" by oliver）
 
@@ -74,6 +74,18 @@
 
 // 1 = 串口额外输出每路原始 ADC / 引脚电压 / 反算出的 NTC 阻值（排查用，平时保持 0）
 #define DEBUG_SENSOR  0
+
+// OLED 控制器：0 = SSD1306（默认），1 = SH1106。
+// 两者外观和接线相同，但初始化指令不同；型号选错会黑屏、花屏或只显示部分内容。
+// 常见对应关系：0.96" 多为 SSD1306，1.3" 多为 SH1106，最终以模块丝印/卖家型号为准。
+#ifndef OLED_USE_SH1106
+#define OLED_USE_SH1106 0
+#endif
+
+// OLED I2C 7 位地址。绝大多数模块是 0x3C，少数是 0x3D；不确定时先用 I2C 扫描确认。
+#ifndef OLED_I2C_ADDR
+#define OLED_I2C_ADDR 0x3C
+#endif
 
 // 悬空检测：临时打开引脚内部上拉再读一次 ADC。真实分压里外部 10k 上拉与内部
 // 上拉（20–50k）并联，即使探头到 -20℃（约 100k）节点也只到 4.7V 左右；
@@ -185,8 +197,13 @@ static uint32_t lastActivity = 0;
 static uint32_t lastEditAt = 0;
 static uint32_t lastControlAt = 0;
 
-// OLED：SSD1306 128x64，硬件 I2C，页缓冲模式（省 RAM）
+// OLED：128x64，硬件 I2C，页缓冲模式（省 RAM）。
+// SSD1306 与 SH1106 二选一，切换顶部的 OLED_USE_SH1106 即可，界面代码无需改动。
+#if OLED_USE_SH1106
+U8G2_SH1106_128X64_NONAME_1_HW_I2C oled(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
+#else
 U8G2_SSD1306_128X64_NONAME_1_HW_I2C oled(U8G2_R0, /* reset=*/ U8X8_PIN_NONE);
+#endif
 
 // ====================== 设定值持久化（EEPROM） ======================
 
@@ -895,6 +912,7 @@ void setup() {
   PCMSK2 = _BV(PCINT20);     // 只使能 PD4
   PCICR |= _BV(PCIE2);
 
+  oled.setI2CAddress((uint8_t)(OLED_I2C_ADDR << 1));   // U8g2 使用 8 位地址
   oled.begin();
   oled.setPowerSave(0);
 
